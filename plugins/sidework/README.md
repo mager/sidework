@@ -35,17 +35,25 @@ You can also install **Sidework** from the **Sidework** marketplace in the Codex
 
 ### OpenCode
 
-With OpenCode 2, clone the current plugin from `main`.
+Clone the current plugin from `main`.
 
 ```sh
 git clone --branch main https://github.com/mager/sidework.git sidework-plugin
 ```
 
-Add the absolute plugin directory to the existing `plugins` list in `~/.config/opencode/opencode.json` or `opencode.jsonc`.
+For **OpenCode 2**, add the absolute plugin directory to the existing `plugins` list in `~/.config/opencode/opencode.json` or `opencode.jsonc`.
 
 ```json
 {
   "plugins": ["/absolute/path/sidework-plugin/plugins/sidework"]
+}
+```
+
+For **OpenCode 1.18**, add the skill directory to `skills.paths` in the same config file instead. Keep any other paths. Run `opencode debug skill` to confirm discovery.
+
+```json
+{
+  "skills": { "paths": ["/absolute/path/sidework-plugin/plugins/sidework/skills"] }
 }
 ```
 
@@ -63,7 +71,7 @@ The watch list stays on the machine that runs your agent, under its active GitHu
 
 Ask **“Which PRs need a reply, and who have I asked for review?”** A check distinguishes a requested reviewer from a review requirement with no named reviewer. It links to the current change request or the latest relevant thread reply. If you replied last, check whether the thread still needs work before repeating an earlier request. Merged and closed PRs stay visible as status updates.
 
-The runner returns a `focus` with a signal and source URL for each successful PR. The agent also reads the conversation for requests that GitHub does not label. Each check samples up to 30 reviews, 30 current review opinions, 30 requested reviewers and 30 conversation comments, plus the first and last ten comments of each thread. Omission counts and truncation flags identify gaps. If one PR fails, the command exits with code 1 and still writes the successful results and individual errors to stdout.
+The runner returns a `focus` with a signal and source URL for each successful PR. The agent also reads the conversation for requests that GitHub does not label. Each check samples up to 30 recent reviews, 30 current review opinions, 30 requested reviewers and 30 conversation comments, plus the first comment and the ten most recent comments of each thread. Omission counts and truncation flags identify gaps. If one PR fails, the command exits with code 1 and still writes the successful results and individual errors to stdout.
 
 ## Run a recurring PR check
 

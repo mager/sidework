@@ -151,3 +151,36 @@ test('the most recent open reviewer thread wins even if page order and a pending
   const [result] = (await run('check')).pullRequests;
   assert.equal(result.focus.url, 'https://github.com/test/order/pull/7#discussion_r54');
 });
+
+test('a current request survives 30 newer comments and is counted only once', async t => {
+  const pr = pull('test/long');
+  const request = review(pr, 1, 'CHANGES_REQUESTED');
+  const recent = Array.from({ length: 30 }, (_, index) => review(pr, index + 2, 'COMMENTED', 'other'));
+  pr.reviews = { totalCount: 31, nodes: recent };
+  pr.latestOpinionatedReviews = connection(request);
+  const { run } = await setup(t, pr);
+  const [item] = (await run('check')).pullRequests;
+  assert.deepEqual(item.focus, { kind: 'changes-requested', url: request.url });
+  assert.equal(item.omittedReviews, 0);
+  assert.equal(item.reviews.filter(r => r.id === request.id).length, 1);
+  pr.reviews = connection(request, ...recent.slice(1));
+  const [overlap] = (await run('check')).pullRequests;
+  assert.equal(overlap.reviews.length, 30);
+  assert.equal(overlap.omittedReviews, 0);
+});
+
+test('a decision changing between thread pages fails without replacing a good checkpoint', async t => {
+  const pr = pull('test/changing');
+  const { run } = await setup(t, pr);
+  assert.equal((await run('poll')).checked, 1);
+  pr.reviewThreads.pageInfo = { hasNextPage: true, endCursor: 'next' };
+  pr.reviewDecision = 'CHANGES_REQUESTED';
+  pr.pages = { next: { ...pull('test/changing'), reviewDecision: 'APPROVED' } };
+  const inconsistent = await run('poll');
+  assert.equal(inconsistent.checked, 0);
+  assert.deepEqual(inconsistent.pullRequests, []);
+  pr.reviewDecision = pr.pages.next.reviewDecision = null;
+  const retry = await run('poll');
+  assert.equal(retry.checked, 1);
+  assert.deepEqual(retry.pullRequests, []);
+});

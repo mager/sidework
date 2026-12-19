@@ -1,10 +1,11 @@
 import { execFile } from 'node:child_process';
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { runSidework } from '../plugins/sidework/skills/sidework-pr-watch/scripts/sidework.mjs';
 import { createGitHub } from '../plugins/sidework/skills/sidework-pr-watch/scripts/github.mjs';
 
@@ -127,7 +128,7 @@ test('review reads all thread pages and preserves resolution, review state, link
     return { data: { repository: { isPrivate: false, pullRequest: {
       url: 'https://github.com/upstream/tool/pull/7', author: { login: 'developer' },
       title: 'Fix a bug', state: 'OPEN', isDraft: true, reviewDecision: 'CHANGES_REQUESTED',
-      reviewRequests: { totalCount: 0, nodes: [] }, latestOpinionatedReviews: { totalCount: 1, nodes: [{ id: 'comment' }] },
+      reviewRequests: { totalCount: 0, nodes: [] }, latestOpinionatedReviews: { totalCount: 1, nodes: [{ ...comment, state: 'CHANGES_REQUESTED' }] },
       reviewThreads: { nodes: next ? [page('t2', true)] : [
         { ...page('t1', false), comments: { totalCount: 13, nodes: [comment, pending] } },
         { ...page('unpublished', false), firstComment: { nodes: [pending] }, comments: { totalCount: 1, nodes: [pending] } },
@@ -145,4 +146,24 @@ test('review reads all thread pages and preserves resolution, review state, link
   assert.equal(result.threads[0].omittedComments, 11);
   assert.equal(result.omittedConversationComments, 30);
   assert.doesNotMatch(JSON.stringify(result), /Unpublished review/);
+});
+
+test('a rejected environment token gets a safe diagnostic instead of a login loop', { skip: process.platform === 'win32' }, async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'sidework-gh-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await writeFile(join(directory, 'gh'), `#!/bin/sh
+echo "gh: Bad credentials (HTTP 401) $GH_TOKEN $GITHUB_TOKEN" >&2
+exit 1
+`, { mode: 0o700 });
+  const script = new URL('../plugins/sidework/skills/sidework-pr-watch/scripts/sidework.mjs', import.meta.url);
+  for (const token of ['GH_TOKEN', 'GITHUB_TOKEN', null]) {
+    const env = { PATH: directory, HOME: directory };
+    if (token) env[token] = 'sensitive-placeholder';
+    await assert.rejects(promisify(execFile)(process.execPath, [fileURLToPath(script), 'list'], { env }), error => {
+      assert.equal(error.code, 1);
+      assert.doesNotMatch(error.stderr, /sensitive-placeholder/);
+      assert.match(error.stderr, token ? new RegExp(token) : /gh auth login/);
+      return true;
+    });
+  }
 });

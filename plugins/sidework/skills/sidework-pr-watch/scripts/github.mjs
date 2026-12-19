@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { reviewFocus } from './focus.mjs';
 
+const reviewFields = 'id url body submittedAt lastEditedAt state author { login }';
 const commentFields = 'id url body createdAt updatedAt author { login }';
 const inlineCommentFields = `${commentFields} state`;
 const reviewQuery = `query($owner: String!, $name: String!, $number: Int!, $cursor: String, $overview: Boolean!) {
@@ -16,10 +17,12 @@ const reviewQuery = `query($owner: String!, $name: String!, $number: Int!, $curs
           ... on Team { combinedSlug }
         } }
       }
-      latestOpinionatedReviews(last: 30) @include(if: $overview) { totalCount nodes { id } }
+      latestOpinionatedReviews(last: 30) @include(if: $overview) {
+        totalCount nodes { ${reviewFields} }
+      }
       comments(last: 30) @include(if: $overview) { totalCount nodes { ${commentFields} } }
       reviews(last: 30) @include(if: $overview) {
-        totalCount nodes { id url body submittedAt lastEditedAt state author { login } }
+        totalCount nodes { ${reviewFields} }
       }
       reviewThreads(first: 30, after: $cursor) {
         pageInfo { hasNextPage endCursor }
@@ -44,7 +47,11 @@ function callGh(args, input) {
   if (result.status !== 0) {
     // GitHub CLI diagnostics can include request and credential details.
     const status = result.stderr?.match(/\(HTTP (\d{3})\)/)?.[1];
-    if (status === '401' || result.stderr?.includes('gh auth login')) throw new Error('Sign in to github.com with gh auth login.');
+    if (status === '401' || result.stderr?.includes('gh auth login')) {
+      const variable = env.GH_TOKEN ? 'GH_TOKEN' : env.GITHUB_TOKEN ? 'GITHUB_TOKEN' : null;
+      if (variable) throw new Error(`Check ${variable} in the runner environment. It overrides the saved GitHub CLI sign-in.`);
+      throw new Error('Sign in to github.com with gh auth login.');
+    }
     if (status === '404') throw new Error('GitHub could not find this repository or pull request.');
     if (status === '429' || /rate limit/i.test(result.stderr || '')) throw new Error('GitHub rate limit reached. Try again later.');
     throw new Error('GitHub could not complete this check. Check access and connectivity.');
@@ -139,7 +146,9 @@ export function createGitHub(api = callGh) {
       const pr = source?.pullRequest;
       if (source?.isPrivate) throw new Error('Sidework tracks public GitHub repositories only.');
       if (response.errors?.length || !pr) throw new Error('GitHub did not return complete pull request evidence.');
-      if (pr.url !== url || (overview && (overview.state !== pr.state || overview.isDraft !== pr.isDraft))) {
+      const changed = overview && (overview.state !== pr.state || overview.isDraft !== pr.isDraft ||
+        overview.reviewDecision !== pr.reviewDecision);
+      if (pr.url !== url || changed) {
         throw new Error('GitHub returned inconsistent pull request pages. Retry the check.');
       }
       overview ??= pr;
@@ -151,8 +160,12 @@ export function createGitHub(api = callGh) {
     } while (cursor);
     const { title, state, isDraft, reviewDecision, comments, reviews, reviewRequests, latestOpinionatedReviews } = overview;
     if (!['OPEN', 'CLOSED', 'MERGED'].includes(state)) throw new Error('GitHub did not return a known pull request status.');
-    const submitted = nodes(reviews).filter(item => item.state !== 'PENDING');
-    const current = new Set(nodes(latestOpinionatedReviews).map(review => review.id));
+    // A current change request can predate every review in the recent sample.
+    const opinions = nodes(latestOpinionatedReviews);
+    const current = new Set(opinions.map(review => review.id));
+    const sample = new Map([...opinions, ...nodes(reviews)].map(review => [review.id, review]));
+    const submitted = [...sample.values()].filter(item => item.state !== 'PENDING').sort((a, b) =>
+      Date.parse(a.submittedAt) - Date.parse(b.submittedAt));
     const requestedReviewers = nodes(reviewRequests)
       .map(({ requestedReviewer: reviewer }) => reviewer?.login ?? reviewer?.combinedSlug)
       .filter(Boolean).map(name => `@${name}`).sort();
@@ -163,7 +176,7 @@ export function createGitHub(api = callGh) {
       threads, conversation: nodes(comments).map(excerpt),
       reviews: submitted.map(item => ({ ...excerpt(item), state: item.state, isCurrentOpinion: current.has(item.id) })),
       omittedConversationComments: comments.totalCount - comments.nodes.length,
-      omittedReviews: reviews.totalCount - reviews.nodes.length,
+      omittedReviews: reviews.totalCount - sample.size,
     };
     const evidence = [...snapshot.conversation, ...snapshot.reviews, ...threads.flatMap(thread => thread.comments)];
     if (evidence.some(item => !item.url?.startsWith(`${url}#`) || !/^#[a-zA-Z0-9_-]+$/.test(item.url.slice(url.length)))) {

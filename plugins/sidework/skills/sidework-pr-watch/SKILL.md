@@ -7,7 +7,7 @@ description: Use when someone asks what is next on their open source pull reques
 
 Run the [bundled watcher](scripts/sidework.mjs) for the user. In Claude Code, run `node "${CLAUDE_SKILL_DIR}/scripts/sidework.mjs" check`. In Codex or OpenCode, resolve `scripts/sidework.mjs` from this skill's installed directory, then run `node` with that quoted absolute path and the `check` argument. Use `poll` in place of `check` for recurring runs. The installed skill supplies the script.
 
-The watcher uses Node.js 22 and the GitHub CLI (`gh`). If either is missing, point the user to the matching install link in the [Sidework guide](https://github.com/mager/sidework/tree/main/plugins/sidework#first-run). If GitHub sign-in is missing, ask the user to run `gh auth login --hostname github.com` in their terminal and then retry. Keep credentials out of chat. If the watch list is empty, use `sidework-init` to help the user choose PRs.
+The watcher uses Node.js 22 and the GitHub CLI (`gh`). If either is missing, point the user to the matching install link in the [Sidework guide](https://github.com/mager/sidework/tree/main/plugins/sidework#first-run). If the error names a token variable, tell the user it overrides the saved sign-in and ask them to check it in the runner environment. Otherwise, if GitHub sign-in is missing, ask the user to run `gh auth login --hostname github.com` in their terminal and then retry. Keep credentials out of chat. If the watch list is empty, use `sidework-init` to help the user choose PRs.
 
 ## Read the evidence
 
