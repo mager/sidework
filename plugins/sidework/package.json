@@ -1,6 +1,6 @@
 {
   "name": "sidework-opencode",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Sidework project setup and pull request review skills for OpenCode.",
   "type": "module",
   "main": "./index.js",

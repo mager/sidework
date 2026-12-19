@@ -1,6 +1,6 @@
 {
   "name": "sidework",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Import public GitHub projects into Sidework and find the next action on your upstream pull requests.",
   "author": { "name": "@mager", "url": "https://github.com/mager" },
   "homepage": "https://sidework.dev",

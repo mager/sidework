@@ -125,7 +125,9 @@ test('review reads all thread pages and preserves resolution, review state, link
     if (endpoint === 'repos/upstream/tool') return { full_name: 'upstream/tool', visibility: 'public' };
     const next = request.variables.cursor === 'next';
     return { data: { repository: { isPrivate: false, pullRequest: {
+      url: 'https://github.com/upstream/tool/pull/7', author: { login: 'developer' },
       title: 'Fix a bug', state: 'OPEN', isDraft: true, reviewDecision: 'CHANGES_REQUESTED',
+      reviewRequests: { totalCount: 0, nodes: [] }, latestOpinionatedReviews: { totalCount: 1, nodes: [{ id: 'comment' }] },
       reviewThreads: { nodes: next ? [page('t2', true)] : [
         { ...page('t1', false), comments: { totalCount: 13, nodes: [comment, pending] } },
         { ...page('unpublished', false), firstComment: { nodes: [pending] }, comments: { totalCount: 1, nodes: [pending] } },

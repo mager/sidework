@@ -1,4 +1,4 @@
-# Sidework plugin v0.1.2
+# Sidework plugin v0.2.0
 
 Import your GitHub projects into [Sidework](https://sidework.dev/). Ask your agent what needs your attention on upstream pull requests.
 
@@ -35,10 +35,10 @@ You can also install **Sidework** from the **Sidework** marketplace in the Codex
 
 ### OpenCode
 
-With OpenCode 2, clone the release.
+With OpenCode 2, clone the current plugin from `main`.
 
 ```sh
-git clone --branch plugin-v0.1.2 https://github.com/mager/sidework.git sidework-plugin
+git clone --branch main https://github.com/mager/sidework.git sidework-plugin
 ```
 
 Add the absolute plugin directory to the existing `plugins` list in `~/.config/opencode/opencode.json` or `opencode.jsonc`.
@@ -49,7 +49,7 @@ Add the absolute plugin directory to the existing `plugins` list in `~/.config/o
 }
 ```
 
-Start a new session and ask for either skill by name. To update an existing checkout, fetch tags and check out `plugin-v0.1.2`.
+Start a new session and ask for either skill by name. For a checkout pinned to an earlier release, switch to `main` and run `git pull --ff-only` before restarting.
 
 ## First run
 
@@ -59,9 +59,15 @@ Start a new session and ask for either skill by name. To update an existing chec
 
 The watch list stays on the machine that runs your agent, under its active GitHub account. An upgrade keeps your existing PR selections. If you added projects with v0.1.1, ask to import those repositories on the website.
 
+## Read a PR check
+
+Ask **“Which PRs need a reply, and who have I asked for review?”** A check distinguishes a requested reviewer from a review requirement with no named reviewer. It links to the current change request or the latest relevant thread reply. If you replied last, check whether the thread still needs work before repeating an earlier request. Merged and closed PRs stay visible as status updates.
+
+The runner returns a `focus` with a signal and source URL for each successful PR. The agent also reads the conversation for requests that GitHub does not label. Each check samples up to 30 reviews, 30 current review opinions, 30 requested reviewers and 30 conversation comments, plus the first and last ten comments of each thread. Omission counts and truncation flags identify gaps. If one PR fails, the command exits with code 1 and still writes the successful results and individual errors to stdout.
+
 ## Run a recurring PR check
 
-Select at least one PR first. A recurring run reports the first check, then changes and failed checks. Use the same GitHub account for setup and monitoring. GitHub access is read-only.
+Select at least one PR first. A recurring run reports the first check, then changes and failed checks. Adding or removing a reviewer can trigger an update without a new comment. The first poll after upgrading from v0.1.x may report every selection once because the snapshot now includes reviewer information. Use the same GitHub account for setup and monitoring. GitHub access is read-only.
 
 - **Claude Code** — Run `/loop 15m Use sidework-pr-watch in poll mode. Report changed PRs and failed checks.` Keep the session open. [Claude Code loop guide](https://code.claude.com/docs/en/scheduled-tasks)
 - **Codex** — Create a scheduled task for a local project in the desktop app. Give it the prompt below. Keep the computer and app running. [Codex scheduled task guide](https://learn.chatgpt.com/docs/automations?surface=app)
@@ -80,4 +86,4 @@ Use **“Check my Sidework PRs now”** to read the full queue if a scheduled su
 
 ## Development
 
-Run `npm test` and `npm run build` at the repository root. Validate the Claude manifests with `claude plugin validate ./plugins/sidework` and `claude plugin validate .`. Use a temporary client profile to check skill discovery and run the watcher outside the repository.
+Run `npm run eval:plugin` for the offline plugin checks. The [evaluation guide](../../evals/sidework/README.md) includes a Lean proof, deliberate failures and an agent replay. Run `npm test` and `npm run build` at the repository root. Validate the Claude manifests with `claude plugin validate ./plugins/sidework` and `claude plugin validate .`. Use a temporary client profile to check skill discovery and run the watcher outside the repository.

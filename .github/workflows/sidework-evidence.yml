@@ -1,0 +1,37 @@
+name: Sidework evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/sidework/**'
+      - 'evals/sidework/**'
+      - 'tests/sidework-*.test.mjs'
+      - '.github/workflows/sidework-evidence.yml'
+      - 'package.json'
+  pull_request:
+    paths:
+      - 'plugins/sidework/**'
+      - 'evals/sidework/**'
+      - 'tests/sidework-*.test.mjs'
+      - '.github/workflows/sidework-evidence.yml'
+      - 'package.json'
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - name: Install Lean 4.19.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst
+          echo '6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  lean.tar.zst' | sha256sum -c -
+          tar --zstd -xf lean.tar.zst
+          echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+      - run: npm run eval:lean

@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { reviewFocus } from './focus.mjs';
 
 const commentFields = 'id url body createdAt updatedAt author { login }';
 const inlineCommentFields = `${commentFields} state`;
@@ -6,7 +7,16 @@ const reviewQuery = `query($owner: String!, $name: String!, $number: Int!, $curs
   repository(owner: $owner, name: $name) {
     isPrivate
     pullRequest(number: $number) {
-      title state isDraft reviewDecision
+      url title state isDraft reviewDecision author { login }
+      reviewRequests(first: 30) @include(if: $overview) {
+        totalCount nodes { requestedReviewer {
+          ... on User { login }
+          ... on Bot { login }
+          ... on Mannequin { login }
+          ... on Team { combinedSlug }
+        } }
+      }
+      latestOpinionatedReviews(last: 30) @include(if: $overview) { totalCount nodes { id } }
       comments(last: 30) @include(if: $overview) { totalCount nodes { ${commentFields} } }
       reviews(last: 30) @include(if: $overview) {
         totalCount nodes { id url body submittedAt lastEditedAt state author { login } }
@@ -113,6 +123,10 @@ export function createGitHub(api = callGh) {
   async function review(name, number) {
     const repo = await repository(name);
     const [owner, repoName] = repo.repository.split('/');
+    const url = pullUrl(repo.repository, number);
+    if (repo.repository.toLowerCase() !== name.toLowerCase()) {
+      throw new Error('The repository moved. Check its new name and reselect the pull request.');
+    }
     const threads = [];
     const seenCursors = new Set();
     let cursor = null;
@@ -125,6 +139,9 @@ export function createGitHub(api = callGh) {
       const pr = source?.pullRequest;
       if (source?.isPrivate) throw new Error('Sidework tracks public GitHub repositories only.');
       if (response.errors?.length || !pr) throw new Error('GitHub did not return complete pull request evidence.');
+      if (pr.url !== url || (overview && (overview.state !== pr.state || overview.isDraft !== pr.isDraft))) {
+        throw new Error('GitHub returned inconsistent pull request pages. Retry the check.');
+      }
       overview ??= pr;
       const { nodes: page, pageInfo } = pr.reviewThreads;
       threads.push(...page.filter(Boolean).map(reviewThread).filter(Boolean));
@@ -132,15 +149,28 @@ export function createGitHub(api = callGh) {
       seenCursors.add(pageInfo.endCursor);
       cursor = pageInfo.hasNextPage ? pageInfo.endCursor : null;
     } while (cursor);
-    const { title, state, isDraft, reviewDecision, comments, reviews } = overview;
+    const { title, state, isDraft, reviewDecision, comments, reviews, reviewRequests, latestOpinionatedReviews } = overview;
     if (!['OPEN', 'CLOSED', 'MERGED'].includes(state)) throw new Error('GitHub did not return a known pull request status.');
     const submitted = nodes(reviews).filter(item => item.state !== 'PENDING');
-    return {
+    const current = new Set(nodes(latestOpinionatedReviews).map(review => review.id));
+    const requestedReviewers = nodes(reviewRequests)
+      .map(({ requestedReviewer: reviewer }) => reviewer?.login ?? reviewer?.combinedSlug)
+      .filter(Boolean).map(name => `@${name}`).sort();
+    const snapshot = {
       title, status: state === 'OPEN' && isDraft ? 'draft' : state.toLowerCase(), reviewDecision,
-      threads, conversation: nodes(comments).map(excerpt), reviews: submitted.map(item => ({ ...excerpt(item), state: item.state })),
+      requestedReviewers, omittedReviewRequests: reviewRequests.totalCount - requestedReviewers.length,
+      omittedOpinions: latestOpinionatedReviews.totalCount - current.size,
+      threads, conversation: nodes(comments).map(excerpt),
+      reviews: submitted.map(item => ({ ...excerpt(item), state: item.state, isCurrentOpinion: current.has(item.id) })),
       omittedConversationComments: comments.totalCount - comments.nodes.length,
       omittedReviews: reviews.totalCount - reviews.nodes.length,
     };
+    const evidence = [...snapshot.conversation, ...snapshot.reviews, ...threads.flatMap(thread => thread.comments)];
+    if (evidence.some(item => !item.url?.startsWith(`${url}#`) || !/^#[a-zA-Z0-9_-]+$/.test(item.url.slice(url.length)))) {
+      throw new Error('GitHub returned a source link outside this pull request. Retry the check.');
+    }
+    snapshot.focus = reviewFocus(snapshot, url, overview.author ? `@${overview.author.login}` : null);
+    return snapshot;
   }
 
   return { account, repository, contribution, find, review };
