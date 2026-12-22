@@ -1,7 +1,7 @@
 {
   "name": "sidework",
-  "version": "0.2.0",
-  "description": "Import public GitHub projects into Sidework and find the next action on your upstream pull requests.",
+  "version": "0.3.0",
+  "description": "Draft project updates from local Git history, import public projects into Sidework, and track upstream PR reviews.",
   "author": { "name": "@mager", "url": "https://github.com/mager" },
   "homepage": "https://sidework.dev",
   "repository": "https://github.com/mager/sidework",
@@ -10,8 +10,11 @@
   "onboardingSkill": "./skills/sidework-init/SKILL.md",
   "interface": {
     "displayName": "Sidework",
-    "shortDescription": "Track your projects and upstream PR reviews",
-    "longDescription": "Add your public GitHub projects, choose which upstream pull requests to watch, and get the next action from live review comments.",
-    "defaultPrompt": ["Use Sidework to import this repository.", "What is next on my selected open source pull requests?"]
+    "brandColor": "#50F4ED",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "shortDescription": "Draft project updates and track PR reviews",
+    "longDescription": "Draft a weekly client update with separate commit evidence. Import public GitHub projects, check an upstream PR once, or watch for review changes.",
+    "defaultPrompt": ["Draft a client update from this project’s last seven days.", "Use Sidework to import this repository.", "What is next on my selected open source pull requests?"]
   }
 }

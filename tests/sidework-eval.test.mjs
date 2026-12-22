@@ -184,3 +184,43 @@ test('a decision changing between thread pages fails without replacing a good ch
   assert.equal(retry.checked, 1);
   assert.deepEqual(retry.pullRequests, []);
 });
+
+test('one-off checks validate a specific authored upstream PR without changing selections or alerts', async t => {
+  const a = pull('test/a');
+  const b = pull('test/b');
+  const { run } = await setup(t, a, b);
+  await run('contribution', 'deselect', b.url);
+  await run('poll');
+  b.reviewRequests = connection(requested('reader'));
+  const brief = await run('check', b.url);
+  assert.deepEqual(brief.pullRequests.map(pr => pr.url), [b.url]);
+  assert.deepEqual((await run('list')).contributions.map(pr => pr.url), [a.url]);
+  a.isDraft = true;
+  assert.equal((await run('check', 'test/a#7')).pullRequests[0].status, 'draft');
+  assert.deepEqual((await run('poll')).pullRequests.map(pr => pr.url), [a.url]);
+  await assert.rejects(run('check', 'test/a'), /pull request/);
+  await assert.rejects(run('poll', b.url), /Unknown command/);
+});
+
+test('alerts distinguish review requests from later activity, even after a failed check', async t => {
+  const pr = pull('test/alerts');
+  const { run } = await setup(t, pr);
+  const changes = async () => (await run('poll')).pullRequests[0].changes;
+  assert.deepEqual(await changes(), ['initial']);
+  pr.reviewRequests = connection(requested('reader'));
+  assert.deepEqual(await changes(), ['reviewers']);
+  pr.comments = connection(comment(pr, 21));
+  pr.reviewThreads.nodes.push(thread(comment(pr, 22)));
+  pr.failure = new Error('offline');
+  assert.equal((await run('poll')).checked, 0);
+  delete pr.failure;
+  assert.deepEqual(await changes(), ['conversation', 'threads']);
+  pr.reviewThreads.nodes[0].isResolved = true;
+  assert.deepEqual(await changes(), ['threads']);
+  pr.title = 'Renamed';
+  pr.isDraft = true;
+  pr.reviews = connection(review(pr, 23, 'APPROVED'));
+  pr.reviewDecision = 'APPROVED';
+  assert.deepEqual(await changes(), ['title', 'status', 'decision', 'reviews']);
+  assert.deepEqual((await run('poll')).pullRequests, []);
+});

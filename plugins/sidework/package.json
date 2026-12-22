@@ -1,7 +1,7 @@
 {
   "name": "sidework-opencode",
-  "version": "0.2.0",
-  "description": "Sidework project setup and pull request review skills for OpenCode.",
+  "version": "0.3.0",
+  "description": "Draft project updates from local Git history, import public projects into Sidework, and track upstream PR reviews.",
   "type": "module",
   "main": "./index.js",
   "exports": "./index.js",

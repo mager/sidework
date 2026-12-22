@@ -7,7 +7,7 @@ import { createGitHub, githubReference } from './github.mjs';
 
 const commands = [
   'list', 'find', 'project add <owner/repo>', 'project remove <owner/repo>',
-  'contribution select <owner/repo#number>', 'contribution deselect <owner/repo#number>', 'check', 'poll',
+  'contribution select <owner/repo#number>', 'contribution deselect <owner/repo#number>', 'check', 'check <owner/repo#number>', 'poll',
 ];
 
 async function readJson(path, fallback) {
@@ -67,6 +67,30 @@ async function updateWorkspace(path, field, target, remove) {
   });
 }
 
+const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+
+// Keep the v0.2 full digest for upgrades. The ordered parts only explain a
+// change, never suppress one. Persist hashes alone, without discussion text.
+function compareSnapshot(snapshot, previous) {
+  const groups = {
+    title: [snapshot.title],
+    status: [snapshot.status],
+    decision: [snapshot.reviewDecision],
+    reviewers: [snapshot.requestedReviewers, snapshot.omittedReviewRequests],
+    reviews: [snapshot.reviews, snapshot.omittedReviews, snapshot.omittedOpinions],
+    conversation: [snapshot.conversation, snapshot.omittedConversationComments],
+    threads: [snapshot.threads],
+  };
+  const stamp = digest(snapshot);
+  const parts = Object.values(groups).map(digest);
+  const checkpoint = { stamp, parts };
+  if (!previous) return { checkpoint, changes: ['initial'] };
+  if ((previous.stamp ?? previous) === stamp) return { checkpoint, changes: [] };
+  const changes = previous.parts?.length === parts.length
+    ? Object.keys(groups).filter((_, index) => previous.parts[index] !== parts[index]) : [];
+  return { checkpoint, changes: changes.length ? changes : ['snapshot'] };
+}
+
 async function checkPullRequests(github, contributions, pollPath) {
   const previous = pollPath ? await readJson(pollPath, {}) : {};
   const next = {};
@@ -77,9 +101,13 @@ async function checkPullRequests(github, contributions, pollPath) {
     try {
       const ref = githubReference(`${repository}#${number}`);
       const snapshot = await github.review(ref.repository, ref.number);
-      const stamp = createHash('sha256').update(JSON.stringify(snapshot)).digest('hex');
-      if (!pollPath || previous[trackingId] !== stamp) pullRequests.push({ ...source, ...snapshot });
-      next[trackingId] = stamp;
+      if (!pollPath) {
+        pullRequests.push({ ...source, ...snapshot });
+        continue;
+      }
+      const { checkpoint, changes } = compareSnapshot(snapshot, previous[trackingId]);
+      if (changes.length) pullRequests.push({ ...source, ...snapshot, changes });
+      next[trackingId] = checkpoint;
     } catch (error) {
       errors.push({ ...source, message: error.message });
       if (previous[trackingId]) next[trackingId] = previous[trackingId];
@@ -95,14 +123,19 @@ export async function runSidework(args, { github = createGitHub(), stateDirector
   const editProject = group === 'project' && ['add', 'remove'].includes(action);
   const editContribution = group === 'contribution' && ['select', 'deselect'].includes(action);
   const edit = args.length === 3 && (editProject || editContribution);
-  if (!edit && !(args.length === 1 && ['list', 'find', 'check', 'poll'].includes(group))) {
+  const single = group === 'check' && args.length === 2;
+  if (!single && !edit && !(args.length === 1 && ['list', 'find', 'check', 'poll'].includes(group))) {
     throw new Error('Unknown command. Run with --help to see the Sidework commands.');
   }
-  const reference = edit ? githubReference(input) : null;
-  if (edit && editProject !== (reference.number === null)) {
+  const reference = single ? githubReference(action) : edit ? githubReference(input) : null;
+  if ((single || edit) && editProject !== (reference.number === null)) {
     throw new Error(editProject ? 'Use a repository reference for a project.' : 'Use a pull request reference to select or deselect a contribution.');
   }
   const account = await github.account();
+  if (single) {
+    const target = await github.contribution(reference.repository, reference.number, account);
+    return { account, ...await checkPullRequests(github, [target], null) };
+  }
   const accountDir = join(stateDirectory, account.id);
   const workspacePath = join(accountDir, 'workspace.json');
   if (edit) {

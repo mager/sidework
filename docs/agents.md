@@ -6,7 +6,7 @@ The agent reads public repositories, helps you choose up to six projects, and pr
 
 ## Connect the Sidework plugin
 
-Follow the [Sidework plugin guide](../plugins/sidework/README.md) to install it in Claude Code, Codex, or OpenCode. The plugin opens a browser review for project imports and uses `gh` for live PR review checks. Both skills work without a Sidework agent token. Use a token for the optional profile draft workflow below.
+Follow the [Sidework plugin guide](../plugins/sidework/README.md) to install it in Claude Code, Codex, or OpenCode. The plugin drafts project updates from local commit subjects, opens a browser review for project imports and uses `gh` for live PR review checks. All three skills work without a Sidework agent token. Use a token for the optional profile draft workflow below.
 
 Open [Workbench → Agents](https://sidework.dev/workbench/#agents) with an approved account or a valid legacy session. Select **Create agent token**, then **Copy token**. Connect it in your client using the Streamable HTTP configuration below. Keep the token out of chat.
 
