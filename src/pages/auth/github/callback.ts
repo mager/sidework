@@ -14,6 +14,9 @@ export const GET: APIRoute = async ({url, cookies, redirect}) => {
   if (!code || code.length > 512) return redirect('/signup/?error=retry',303);
   try {
     const identity = await githubIdentity(code, flow.verifier, config);
+    if (flow.admin && identity.githubId !== config.ownerId) {
+      return new Response('Owner access required.', { status: 403 });
+    }
     const account = await accountStore(config).save(identity, flow.updates);
     cookies.set(ACCOUNT_COOKIE, createAccountSession(account.github_id, config), {httpOnly:true, secure:url.protocol === 'https:', sameSite:'lax', path:'/', maxAge:ACCOUNT_SECONDS});
     if (flow.admin) {
@@ -22,7 +25,7 @@ export const GET: APIRoute = async ({url, cookies, redirect}) => {
       const code = await issueAdminTicket(account,flow.admin,admin,accountDatabase(config));
       return redirect(`${admin.origin}/auth/admin/callback/?${new URLSearchParams({code,state:flow.admin.state})}`,303);
     }
-    return redirect(account.status === 'approved' ? '/friends/' : '/waiting/',303);
+    return redirect(account.status === 'approved' ? '/workbench/' : '/waiting/',303);
   } catch (error) {
     return redirect(`/signup/?error=${error instanceof Error && error.message === 'verified-email-required' ? 'email' : 'retry'}`,303);
   }

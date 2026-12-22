@@ -1,4 +1,4 @@
-# Sidework plugin v0.3.0
+# Sidework plugin v0.3.1
 
 Turn a week of work into a client update, bring your public projects into [Sidework](https://sidework.dev/), and see what changed on your pull requests.
 

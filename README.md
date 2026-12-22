@@ -15,7 +15,7 @@ npm run dev -- --host 127.0.0.1 --port 4345
 
 Use [the setup guide](docs/github-auth.md) for GitHub sign-in and Firestore. Local access uses a short-lived Vercel OIDC token. Missing configuration leaves the public profile available and shows signup as unavailable.
 
-- `/signup/`: GitHub sign-in, waitlist signup, and a preview of @mager’s projects.
+- `/signup/`: GitHub sign-in, immediate access until the preview fills, a waitlist after that, and a preview of @mager’s projects.
 - `/waiting/`: signed-in waitlist status and Check access.
 - `/invite/`: old links redirect to signup; codes no longer create sessions.
 - `/friends/`: access-controlled local follows and first-project entry.
@@ -65,7 +65,7 @@ The admin uses a separate eight-hour session and checks the approved owner accou
 
 ## Prototype boundaries
 
-GitHub signup records the verified numeric ID, login, verified email, and access status in Firestore. Only the configured owner starts approved. Other accounts wait for the owner to grant access. Check access opens the Workbench after approval. The account session lasts 30 days and renews after 15 days when the server verifies the current account. Email delivery is not connected. GitHub OAuth and Firestore are live. Local and production checks covered owner access, waiting access, consent changes, sign-out, and repeat sign-in. A production HTTP callback check covered cancellation with valid OAuth state.
+GitHub signup records the verified numeric ID, login, verified email, and access status in Firestore. The preview admits up to 100 accounts, including the configured owner. At capacity, new signups join the waitlist. Existing waiting accounts and any spots that open after the preview fills are managed by the owner. Check access opens the Workbench after approval. The account session lasts 30 days and renews after 15 days when the server verifies the current account. Email delivery is not connected. GitHub OAuth and Firestore are live. Local and production checks covered owner access, waiting access, consent changes, sign-out, and repeat sign-in. A production HTTP callback check covered cancellation with valid OAuth state.
 
 Private exports, draft review, and MCP templates now use the signed-in account’s numeric GitHub ID and current @handle. Manual approval grants private tools. The [MVP plan](docs/mvp.md) tracks the remaining work for a public release. Approved accounts save project stories, featured order, and contribution drafts on the server. Another browser loads those private drafts after sign-in. Approved accounts can publish one project and a short favorites list at a shareable URL. Explore listing requires a separate checkbox. There is no shared social graph. Saves, follows, and plans remain in browser `localStorage`, with a GitHub numeric ID suffix for signed-in accounts. Existing browser drafts remain intact until an explicit browser reset; import to the account requires review and a save. Legacy sessions keep browser-local drafts, with no automatic migration of legacy keys. Theme stays browser-global. Anyone with access to the browser profile can inspect its local data. Drafts and plans are not posted to GitHub or included in the public profile. See [private account drafts](docs/account-drafts.md) for storage, conflicts, import, and recovery.
 
@@ -86,7 +86,7 @@ The weekly goal counts distinct saved projects marked submitted by the user. It 
 
 ## Typography
 
-Anybody gives the wordmark its narrow, rounded shape. Bricolage Grotesque supports headings, descriptions, navigation, and controls. Automatic optical sizing, .005em body tracking, and 1.6 line height keep small text clear. Martian Mono marks project names, @handles, repository identifiers, and agent commands. Compact headings and source labels keep the focus on the software; descriptions retain the reading face. Text sizes use rem units. The signup page pairs a two-line headline with a [decorative skyline](docs/superpowers/specs/after-hours-art.md). Gallery descriptions use 1rem at all widths; larger maker handles and project names give the list a clearer reading order. The waitlist page explains access for new accounts.
+The site name is plain text with no logo. Bricolage Grotesque supports headings, descriptions, navigation, and controls. Automatic optical sizing, .005em body tracking, and 1.6 line height keep small text clear. Martian Mono marks project names, @handles, repository identifiers, and agent commands. Compact headings and source labels keep the focus on the software; descriptions retain the reading face. Text sizes use rem units. The signup page pairs a two-line headline with a [decorative skyline](docs/superpowers/specs/after-hours-art.md). Gallery descriptions use 1rem at all widths; larger maker handles and project names give the list a clearer reading order. The waitlist page explains access for new accounts.
 
 The three active Latin WOFF2 subsets are self-hosted. They are self-hosted with `font-display: swap`; the interface and display fonts are preloaded. No external font request is needed. Other writing systems use the fallback stack. Sources and SIL Open Font Licenses are in `public/fonts/`.
 
@@ -122,7 +122,7 @@ Backups offers a separate download of all loaded account projects, contribution 
 
 ## Friends and starting fresh
 
-After GitHub sign-in, approved accounts open Friends and waiting accounts open the pending page. Friends lists local follows and offers the sole public profile, @mager. Follow and Unfollow do not send requests or create a shared social record.
+After GitHub sign-in, approved accounts open Workbench and waiting accounts open the pending page. Friends lists local follows and offers the sole public profile, @mager. Follow and Unfollow do not send requests or create a shared social record.
 
 Open Settings → Workspace → Reset my workspace to clear browser data. The reset clears browser project and contribution drafts, browser featured order, the weekly plan, saves, and follows. It does not delete server account drafts or change their featured order. It keeps access and the theme choice. Before changing those values, it stores one restore copy in `localStorage` under `sidework-reset-backup-v1` (with `:github:<numeric-id>` for accounts). Restore previous workspace recovers that copy. Each later reset replaces it; clearing browser storage removes it. The copy stays in the same browser and origin. A successful reset or restore opens Friends.
 

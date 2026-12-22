@@ -9,7 +9,7 @@ import '../styles/entry.css';
 import '../styles/account.css';
 const {title, showcase = false} = Astro.props;
 ---
-<!doctype html><html lang="en"><head><BaseHead title={`${title} · Sidework`} description="Track personal software and client projects privately. Share the personal work you choose."/><meta name="robots" content="noindex,nofollow"/></head><body class:list={["entry-page",{"landing":showcase}]}>
+<!doctype html><html lang="en"><head><BaseHead title={`${title} · Sidework`} image="/images/after-hours.webp" description="Track personal software and client projects privately. Share the personal work you choose."/><meta name="robots" content="noindex,nofollow"/></head><body class:list={["entry-page",{"landing":showcase}]}>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="entry-header">
   <Wordmark href="/signup/"/>

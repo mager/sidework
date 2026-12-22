@@ -8,13 +8,13 @@ if (Astro.locals.hasAccess) return Astro.redirect('/workbench/',303);
 <AccountLayout title="You’re on the list">
  <h1>You’re in line.</h1>
  <p class="account-handle">@{account.login}</p>
- <p class="account-intro">Your signup is saved. @mager will grant access from the waiting list.</p>
+ <p class="account-intro">Your spot on the waitlist is saved. @mager reviews the list when spots open up.</p>
  <ol class="account-progress" aria-label="Signup status">
   <li><span>Joined</span><span>Complete</span></li>
   <li aria-current="step"><strong>Waiting for access</strong><span>Current step</span></li>
   <li><span>Your workbench</span><span>Next</span></li>
  </ol>
  <div class="waiting-actions"><a class="sw-button sw-primary" href="/waiting/">Check access <Icon name="arrow" size={18}/></a><a class="account-explore" href="/mager/">Explore @mager’s work</a></div>
- <p class="account-note">No need to sign up again. Once approved, this opens your workbench.</p>
+ <p class="account-note">No need to sign up again. Check access to open your workbench once you’re approved.</p>
  <form action="/api/signout" method="POST"><button class="account-signout" type="submit">Sign out</button></form>
 </AccountLayout>

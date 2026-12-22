@@ -24,7 +24,7 @@ Historical project-page and Settings validation: Seven review images cover deskt
 
 ## GitHub waitlist
 
-GitHub sign-in stores verified identity. Only the configured owner starts approved. Other new accounts wait for the owner to grant private tool access. Check access opens the Workbench after approval while the session is valid. Private exports, draft review, and MCP templates use the current account identity. Public multi-profile publishing and email delivery are unavailable.
+GitHub sign-in stores verified identity. New accounts get immediate access until the 100-account preview fills, including the owner. The owner manages waiting accounts. Check access opens the Workbench after approval while the session is valid. Private exports, draft review, and MCP templates use the current account identity. Public multi-profile publishing and email delivery are unavailable.
 
 The shared fonts, monochrome palette, and Built with Astra footer remain. Source for these pages is `AccountLayout.astro`, `signup.astro`, `waiting.astro`, and `account.css`. GitHub OAuth and Firestore are configured. The November 6, 2026 local validation record has 75 passing tests and a production build. Real GitHub sign-in verified owner @mager (ID 17733). A temporary waiting status verified Workbench and Settings redirects, saved unchecked consent, sign-out, and repeat sign-in that retained waiting status. Approval was then restored and Friends was checked.
 

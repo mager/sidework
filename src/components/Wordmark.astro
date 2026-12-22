@@ -1,17 +1,9 @@
 ---
 const { href = '/' } = Astro.props;
 ---
-<a class="wordmark" href={href} aria-label="Sidework home">
-  <svg width="38" height="32" viewBox="0 0 38 32" aria-hidden="true">
-    <path fill="var(--sw-accent)" d="M11 1h27l-5 7H14l-2 3h14l-5 7H0z"/>
-    <path fill="var(--sw-warm)" d="M27 31H0l5-7h19l2-3h-4l5-7h11z"/>
-  </svg>
-  <span>sidework</span>
-</a>
+<a class="wordmark" href={href} aria-label="Sidework home">Sidework</a>
 <style>
- .wordmark { color:var(--sw-text); display:inline-flex; align-items:center; gap:10px; font:700 1.75rem/1 var(--sw-brand-font); letter-spacing:-.045em; }
- .wordmark span { transform:skewX(-9deg); padding-top:.12em; }
- .wordmark svg { width:1.27em; height:auto; }
+ .wordmark { color:var(--sw-text); display:inline-flex; align-items:center; font:650 1.5rem/1 var(--sw-display); letter-spacing:-.035em; }
  .wordmark:hover { text-decoration:none; }
- @media(max-width:760px) { .wordmark { font-size:1.38rem; gap:7px; } }
+ @media(max-width:760px) { .wordmark { font-size:1.3rem; } }
 </style>

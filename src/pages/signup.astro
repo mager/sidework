@@ -1,4 +1,6 @@
 ---
+import { PREVIEW_LIMIT, previewClosed } from '../lib/admission.mjs';
+import { accountDatabase } from '../lib/firestore.mjs';
 import AccountLayout from '../components/AccountLayout.astro';
 import Icon from '../components/SideworkIcon.astro';
 import { projects } from '../data/projects';
@@ -7,6 +9,16 @@ const about = Astro.url.searchParams.get('view') === 'about';
 if (!about && Astro.locals.account) return Astro.redirect(Astro.locals.hasAccess ? '/workbench/' : '/waiting/',303);
 const config = authConfiguration();
 const ready = config.ready && config.origin === Astro.url.origin;
+// A slow availability read should never keep people from signing in.
+let closed;
+if (!about && ready) {
+  try {
+    closed = await Promise.race([
+      previewClosed(accountDatabase(config)),
+      new Promise<undefined>(resolve => setTimeout(resolve, 1200)),
+    ]);
+  } catch { /* The OAuth transaction always checks actual capacity. */ }
+}
 const errors:Record<string,string> = {
  unavailable:'GitHub sign-in is not ready yet. Please check back soon.',
  expired:'Your sign-in expired. Please try again.',
@@ -23,7 +35,7 @@ const error = errors[Astro.url.searchParams.get('error') || ''] || '';
   <div class="about-copy">
    <p>Sidework is a home for the software people make and the people behind it. The useful little tools, ambitious ideas, and projects built because someone cared enough to try.</p>
    <p>Keep personal projects and client work in one private workbench. Track deadlines and next steps, then choose a personal project to share. Client projects stay private.</p>
-   <p>Sidework is in an early preview. Join the waitlist for access to the private tools, or explore <a href="/mager/">@mager’s public gallery</a> now.</p>
+   <p>Sidework is in an early preview. The workbench is open to {PREVIEW_LIMIT} people, including @mager. Once it fills, new signups join the waitlist. Anyone can browse <a href="/mager/">@mager’s public gallery</a> now.</p>
    <p>Built by <a href="https://mager.co">@mager</a> with agents in Chicago, with love.</p>
    <a class="account-explore" href="/signup/">Back to Sidework <Icon name="arrow" size={16}/></a>
   </div>
@@ -36,10 +48,10 @@ const error = errors[Astro.url.searchParams.get('error') || ''] || '';
     <form action="/auth/github/" method="POST" class="account-form">
       <button class="sw-button sw-primary" type="submit" disabled={!ready}>
        <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12 .5A12 12 0 0 0 8.2 23.9c.6.1.8-.3.8-.6v-2.2c-3.34.72-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.3 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.17 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.21.7.83.59A12 12 0 0 0 12 .5Z"/></svg>
-       Join the waitlist with GitHub <Icon name="arrow" size={18}/>
+       Continue with GitHub <Icon name="arrow" size={18}/>
       </button>
     </form>
-    <p class="account-note">Public pages are open to everyone. Tools require approval.</p>
+    <p class="account-note">{closed ? 'The preview is full. Sign in to your account or join the waitlist.' : `Join now. The waitlist opens at ${PREVIEW_LIMIT} members.`}</p>
     {(error || !ready) && <p class="entry-error" role="status">{error || errors.unavailable}</p>}
    </div>
   </section>

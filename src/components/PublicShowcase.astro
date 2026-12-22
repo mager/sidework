@@ -16,13 +16,14 @@ const description = content?.project.tagline || content?.project.description || 
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead title={`${title} · Sidework`} description={description} image={content?.project.image || '/favicon.svg'}/>
+    <BaseHead title={`${title} · Sidework`} description={description} image={content?.project.image || '/images/after-hours.webp'}/>
     <meta name="robots" content="noindex,nofollow"/>
   </head>
   <body class="studio showcase-public">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="studio-header showcase-public-header">
-      <Wordmark/>
+      <Wordmark href="/signup/"/>
+      <a class="showcase-browse showcase-join" href="/signup/">Join Sidework</a>
       <a class="showcase-browse" href="/mager/">Gallery <Icon name="arrow" size={16}/></a>
       {content && <ShareProfile path={Astro.url.pathname}/>}
     </header>

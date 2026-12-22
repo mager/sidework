@@ -1,3 +1,4 @@
+import { changeAdmission } from './admission.mjs';
 import { accountDatabase } from './firestore.mjs';
 export function accountStore(config, database = accountDatabase(config)) {
   const document = id => {
@@ -20,7 +21,9 @@ export function accountStore(config, database = accountDatabase(config)) {
           transaction.update(ref, currentIdentity);
           return { ...snapshot.data(), ...currentIdentity };
         }
-        const account = { ...currentIdentity, status: config.ownerId === String(identity.githubId) ? 'approved' : 'waiting', email_updates: updates === true, created_at: now, updates_changed_at: now };
+        const action = config.ownerId === currentIdentity.github_id ? 'owner' : 'signup';
+        const approved = await changeAdmission(transaction, database, config.ownerId, action);
+        const account = { ...currentIdentity, status: approved ? 'approved' : 'waiting', email_updates: updates === true, created_at: now, updates_changed_at: now };
         transaction.create(ref, account);
         return account;
       });

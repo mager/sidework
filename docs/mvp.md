@@ -27,7 +27,7 @@ The November 11 [GitHub inventory and connected-profile design](superpowers/spec
 | 4 | Controlled access and recovery | Verify that returning an account to waiting blocks private tools and account agent tokens while retaining drafts. Users can export all their work and request account deletion. Test restore before enabling deletion. |
 | 5 | Release operations | Document data use and retention. Add error reporting without tokens or private draft text, health checks, database backup/restore checks, and tested rollback. Verify OAuth failure and expired-session recovery. |
 
-New accounts start waiting. The configured owner controls admission to the private preview. Use test records to verify access changes. Email consent is recorded. Email delivery, unsubscribe, and consent checks remain release work.
+New accounts start approved until the 100-account preview fills. After that, the configured owner controls admission from the waitlist. Use test records to verify access changes. Email consent is recorded. Email delivery, unsubscribe, and consent checks remain release work.
 
 ## V1: a reason to return
 

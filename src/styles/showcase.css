@@ -174,6 +174,15 @@
   font-size: .875rem;
 }
 
+.showcase-join { color:var(--sw-accent); font-weight:600; text-decoration:none; }
+.showcase-join + .showcase-browse { margin-inline-start:0; }
+@media(max-width:760px) {
+  .studio-header.showcase-public-header { column-gap:12px; padding-bottom:8px; }
+  .showcase-public-header .showcase-browse { font-size:.8125rem; }
+}
+@media(max-width:360px) {
+  .showcase-join + .showcase-browse { display:none; }
+}
 .showcase-public {
   display: flex;
   flex-direction: column;

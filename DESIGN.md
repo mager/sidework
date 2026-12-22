@@ -458,4 +458,4 @@ The portrait is the existing @hopperdraws illustration. Screenshot origins are i
 
 ## Gallery voice
 
-“Your work, after hours.” introduces a private workbench for personal experiments and client work. Explore uses “Find software people make.” Keep access copy direct: browsing the public profile is available; new accounts join a waitlist for private tools. Do not imply that signup publishes a profile. Keep authored project descriptions, evidence, and state labels unchanged.
+“Your work, after hours.” introduces a private workbench for personal experiments and client work. Explore uses “Find software people make.” Keep access copy direct: browsing the public profile is available; new accounts get immediate access up to the 100-account cap, then join a waitlist. The header uses the plain text Sidework without a logo. Do not imply that signup publishes a profile. Keep authored project descriptions, evidence, and state labels unchanged.

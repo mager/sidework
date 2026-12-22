@@ -145,3 +145,28 @@ test('signed-out visitors can follow profile links while account tools and write
     assert.equal(response.headers.get('Location'), '/signup/', path);
   }
 });
+
+test('approved GitHub signups land directly in their private workbench', async () => {
+  const start = auth.beginGithubLogin(config, false);
+  const callback = load('../src/pages/auth/github/callback.ts', 'GET', {
+    ...auth, authConfiguration: () => config, githubIdentity: async () => ({ githubId: '123' }),
+    accountStore: () => ({ save: async () => ({ github_id: '123', status: 'approved' }) }),
+  });
+  const ctx = context('/auth/github/callback/?code=test&state=' + new URL(start.url).searchParams.get('state'), { [auth.OAUTH_COOKIE]: start.cookie });
+  assert.equal((await callback(ctx)).headers.get('location'), '/workbench/');
+});
+
+test('an unsuccessful owner handoff cannot use a signup spot or issue a main session', async () => {
+  const settings = { ...config, ownerId: '1' };
+  const start = auth.beginGithubLogin(settings, false, Date.now(), { state: 'admin', challenge: 'challenge' });
+  let saves = 0;
+  const callback = load('../src/pages/auth/github/callback.ts', 'GET', {
+    ...auth, authConfiguration: () => settings, githubIdentity: async () => ({ githubId: '123' }),
+    adminConfiguration: () => settings, isAdminOwner: () => false,
+    accountStore: () => ({ save: async () => { saves++; return { github_id: '123', status: 'approved' }; } }),
+  });
+  const ctx = context('/auth/github/callback/?code=test&state=' + new URL(start.url).searchParams.get('state'), { [auth.OAUTH_COOKIE]: start.cookie });
+  assert.equal((await callback(ctx)).status, 403);
+  assert.equal(saves, 0);
+  assert.equal(ctx.written.has(auth.ACCOUNT_COOKIE), false);
+});

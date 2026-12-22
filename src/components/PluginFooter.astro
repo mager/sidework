@@ -2,13 +2,13 @@
 import Icon from './SideworkIcon.astro';
 ---
 <footer class="plugin-footer">
-  <div class="footer-heading"><a href="/signup/" class="footer-wordmark">sidework.</a><p>The internet’s personal software gallery.</p></div>
+  <div class="footer-heading"><a href="/signup/" class="footer-wordmark">Sidework</a><p>The internet’s personal software gallery.</p></div>
   <nav aria-label="Footer navigation"><a href="/mager/">Gallery</a><a href="/signup/?view=about">About</a><a href="https://github.com/mager/sidework/tree/main/plugins/sidework">Sidework plugin <Icon name="external" size={14}/></a><a href="https://github.com/mager/sidework">GitHub <Icon name="external" size={14}/></a></nav>
   <p class="footer-credit">Built by <a href="https://mager.co">@mager</a> with agents in Chicago, with love.</p>
 </footer>
 <style>
  .plugin-footer { display:grid; grid-template-columns:1fr auto; gap:36px 48px; margin-block-start:auto; padding:48px var(--studio-gutter, clamp(24px, 4vw, 64px)) 28px; border-block-start:1px solid var(--sw-border); background:var(--sw-bg); }
- .footer-wordmark { font:650 2rem/1 var(--sw-brand-font); font-stretch:82%; letter-spacing:-.04em; }
+ .footer-wordmark { font:650 1.5rem/1 var(--sw-display); letter-spacing:-.04em; }
  .footer-heading p { color:var(--sw-muted); font-size:.875rem; margin-top:12px; }
  .plugin-footer nav { display:flex; flex-wrap:wrap; gap:8px 24px; align-content:start; }
  .plugin-footer nav a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:.875rem; }
