@@ -171,9 +171,10 @@ export function showcaseStore(config, database = accountDatabase(config)) {
       const handle = `@${login.toLowerCase()}`;
       // Older snapshots predate the lowercase lookup field. Match their
       // published spelling without scanning the directory or reading drafts.
+      // Check every exact match. Renamed or revoked authors may precede a valid one.
       const results = await Promise.all([
-        publications.where('publicHandle', '==', handle).limit(2).get(),
-        publications.where('content.handle', '==', `@${login}`).limit(2).get(),
+        publications.where('publicHandle', '==', handle).get(),
+        publications.where('content.handle', '==', `@${login}`).get(),
       ]);
       const matches = new Map(results.flatMap(result => result.docs.map(doc => [doc.id, doc])));
       const records = (await Promise.all([...matches.values()].map(doc => visible(doc, handle)))).filter(Boolean);

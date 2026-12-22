@@ -17,9 +17,15 @@ function fixture() {
     collection(name) {
       return {
         doc: id => ({ path: `${name}/${id}`, get: async () => snapshot(`${name}/${id}`) }),
-        where: (field, operator, value) => ({ limit: count => ({ get: async () => ({ docs: [...documents]
-          .filter(([path, data]) => path.startsWith(`${name}/`) && field.split('.').reduce((item, key) => item?.[key], data) === value)
-          .slice(0, count).map(([path]) => snapshot(path)) }) }) }),
+        where(field, operator, value) {
+          const query = (count = Infinity) => ({
+            get: async () => ({ docs: [...documents]
+              .filter(([path, data]) => path.startsWith(`${name}/`) && field.split('.').reduce((item, key) => item?.[key], data) === value)
+              .slice(0, count).map(([path]) => snapshot(path)) }),
+            limit: query,
+          });
+          return query();
+        },
       };
     },
     async runTransaction(run) {
@@ -152,4 +158,18 @@ test('legacy listings resolve by published spelling, ambiguous profiles fail clo
   assert.equal(await store.publicByHandle('builder'), null);
   assert.equal((await store.read(account)).profileHandle, null);
   assert.equal((await store.publicBySlug(published.slug)).handle, '@builder');
+});
+
+test('stale handle matches cannot obscure two eligible publishers', async () => {
+  const { store, documents } = fixture();
+  await store.publish(account, { projectId: project.id, handle: '@builder', draftRevision: 2, favoritesRevision: 0, revision: 0, listed: true });
+  const record = documents.get('sidework_showcases/123');
+  documents.set('sidework_accounts/123', { ...account, status: 'waiting' });
+  for (const id of ['456','789']) {
+    documents.set('sidework_accounts/' + id, { ...account, github_id: id });
+    documents.set('sidework_showcases/' + id, { ...record, slug: id.padStart(32,'0') });
+  }
+  assert.equal(await store.publicByHandle('builder'), null);
+  documents.delete('sidework_accounts/456');
+  assert.equal((await store.publicByHandle('builder')).handle, '@builder');
 });
