@@ -2,43 +2,18 @@
 import Icon from './SideworkIcon.astro';
 ---
 <footer class="plugin-footer">
-  <span>Built with Astra</span>
-  <a href="https://github.com/mager/sidework/tree/main/plugins/sidework">Sidework plugin on GitHub <Icon name="external" size={14}/></a>
+  <div class="footer-heading"><a href="/signup/" class="footer-wordmark">sidework.</a><p>The internet’s personal software gallery.</p></div>
+  <nav aria-label="Footer navigation"><a href="/mager/">Gallery</a><a href="/signup/?view=about">About</a><a href="https://github.com/mager/sidework/tree/main/plugins/sidework">Sidework plugin <Icon name="external" size={14}/></a><a href="https://github.com/mager/sidework">GitHub <Icon name="external" size={14}/></a></nav>
+  <p class="footer-credit">Built by <a href="https://mager.co">@mager</a> with agents in Chicago, with love.</p>
 </footer>
-
 <style>
-  :global(html:has(.plugin-footer)) {
-    --plugin-footer-height: calc(3.3125rem + env(safe-area-inset-bottom, 0px));
-    scroll-padding-block-end: var(--plugin-footer-height);
-  }
-
-  .plugin-footer {
-    position: sticky;
-    inset-block-end: 0;
-    z-index: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0 12px;
-    min-block-size: var(--plugin-footer-height);
-    margin-block-start: auto;
-    padding-block: 4px calc(4px + env(safe-area-inset-bottom, 0px));
-    padding-inline: var(--studio-gutter, clamp(16px, 4vw, 64px));
-    border-block-start: 1px solid var(--sw-border);
-    background: var(--sw-bg);
-    color: var(--sw-muted);
-    font-size: .8125rem;
-  }
-
-  .plugin-footer a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-block-size: 44px;
-    color: var(--sw-text);
-    text-decoration: underline;
-  }
-
-  .plugin-footer a:focus-visible { outline-offset: 2px; }
+ .plugin-footer { display:grid; grid-template-columns:1fr auto; gap:36px 48px; margin-block-start:auto; padding:48px var(--studio-gutter, clamp(24px, 4vw, 64px)) 28px; border-block-start:1px solid var(--sw-border); background:var(--sw-bg); }
+ .footer-wordmark { font:650 2rem/1 var(--sw-brand-font); font-stretch:82%; letter-spacing:-.04em; }
+ .footer-heading p { color:var(--sw-muted); font-size:.875rem; margin-top:12px; }
+ .plugin-footer nav { display:flex; flex-wrap:wrap; gap:8px 24px; align-content:start; }
+ .plugin-footer nav a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:.875rem; }
+ .plugin-footer a:hover { text-decoration:underline; text-underline-offset:4px; }
+ .footer-credit { grid-column:1/-1; color:var(--sw-muted); font-size:.8125rem; }
+ .footer-credit a { color:var(--sw-text); }
+ @media(max-width:650px) { .plugin-footer { grid-template-columns:1fr; gap:24px; padding-block:36px 24px; } .plugin-footer nav { gap:0 24px; } .footer-credit { grid-column:auto; } }
 </style>
