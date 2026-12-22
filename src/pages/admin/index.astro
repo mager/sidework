@@ -1,4 +1,5 @@
 ---
+import { PREVIEW_LIMIT } from '../../lib/admission.mjs';
 import AdminLayout from '../../components/AdminLayout.astro';
 import Icon from '../../components/SideworkIcon.astro';
 import { adminConfiguration, isAdminOwner, listAdminAccounts, filterAccounts } from '../../lib/admin.mjs';
@@ -21,13 +22,13 @@ const filtered=filterAccounts(accounts,{q,status,updates}).sort((a,b)=>{
  if(b.status==='waiting' && a.status!=='waiting')return 1;
  return a.status==='waiting' ? String(a.created_at).localeCompare(String(b.created_at)) : String(b.created_at).localeCompare(String(a.created_at));
 });
-const accessMessages:Record<string,string>={updated:'Access updated. No new sign-in is needed.',conflict:'This account changed. Review its current status before trying again.',unavailable:'The change could not be confirmed. Refresh to check the account before trying again.'};
+const accessMessages:Record<string,string>={full:`All ${PREVIEW_LIMIT} spots are taken. Return an account to waiting before granting access.`,updated:'Access updated. No new sign-in is needed.',conflict:'This account changed. Review its current status before trying again.',unavailable:'The change could not be confirmed. Refresh to check the account before trying again.'};
 const accessMessage=accessMessages[Astro.url.searchParams.get('access') || ''];
 const date=(value:unknown)=>{const d=new Date(String(value));return Number.isNaN(d.getTime()) ? '—' : new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'America/Chicago'}).format(d);};
 const waiting=accounts.filter(a=>a.status==='waiting').length;
 const optedIn=accounts.filter(a=>a.email_updates===true).length;
 ---
-<AdminLayout signedIn><div class="admin-heading"><div><h1>Signups</h1><p>Review the waiting list and let people in.</p></div><a class="admin-refresh" href={Astro.url.pathname+Astro.url.search}>Refresh <Icon name="refresh" size={16}/></a></div>
+<AdminLayout signedIn><div class="admin-heading"><div><h1>Signups</h1><p>The preview is limited to {PREVIEW_LIMIT} accounts, including yours.</p></div><a class="admin-refresh" href={Astro.url.pathname+Astro.url.search}>Refresh <Icon name="refresh" size={16}/></a></div>
 {accessMessage && <p class="admin-access-message" role="status">{accessMessage}</p>}
 {failed ? <section class="admin-empty" role="alert"><h2>Signups could not load.</h2><p>No account data has changed.</p><a class="sw-button" href="/">Try again</a></section> : <>
 <p class="admin-summary"><span><strong>{accounts.length}</strong> {truncated ? 'recent signups' : 'signups'}</span><span><strong>{waiting}</strong> waiting</span><span><strong>{optedIn}</strong> want email updates</span></p>

@@ -18,8 +18,9 @@ const applicant = {
 const session = createAdminSession(owner, config);
 const approval = 'github_id=2&status=approved&expected_status=waiting';
 
-function setup({ currentOwner = owner, target = applicant, failAudit = false } = {}) {
+function setup({ currentOwner = owner, target = applicant, used = target?.status === 'approved' ? 2 : 1, failAudit = false } = {}) {
   const records = new Map([
+    ['sidework_admission/preview', { used, closed: used === 100, ownerId: '1' }],
     ['sidework_accounts/1', currentOwner],
     ['sidework_accounts/2', target],
   ]);
@@ -29,6 +30,7 @@ function setup({ currentOwner = owner, target = applicant, failAudit = false } =
       const pending = new Map(records);
       const result = await action({
         get: async ref => ({ exists: !!records.get(ref), data: () => records.get(ref) }),
+        set: (ref, fields) => pending.set(ref, fields),
         update(ref, fields) {
           assert.ok(pending.get(ref));
           pending.set(ref, { ...pending.get(ref), ...fields });
@@ -44,6 +46,7 @@ function setup({ currentOwner = owner, target = applicant, failAudit = false } =
     },
   };
   return {
+    quota: () => records.get('sidework_admission/preview'),
     account: () => records.get('sidework_accounts/2'),
     events: () => [...records].filter(([ref]) => ref.startsWith('sidework_access_events/')).map(([, data]) => data),
     submit(body = approval, {
@@ -149,10 +152,24 @@ test('a missing account does not get created', async () => {
 });
 
 test('an audit write failure also prevents the account update', async () => {
-  const { submit, account, events } = setup({ failAudit: true });
+  const { submit, account, events, quota } = setup({ failAudit: true });
   const response = await submit();
   assert.equal(response.headers.get('location'), '/?access=unavailable');
   assert.equal(await response.text(), '');
+  assert.equal(quota().used, 1);
   assert.deepEqual(account(), applicant);
   assert.deepEqual(events(), []);
+});
+
+test('manual grants share the signup cap and cannot oversubscribe the last spot', async () => {
+  const full = setup({ used: 100 });
+  assert.equal((await full.submit()).headers.get('location'), '/?access=full');
+  assert.equal(full.account().status, 'waiting');
+  assert.deepEqual(full.events(), []);
+  const last = setup({ used: 99 });
+  assert.equal((await last.submit()).headers.get('location'), '/?access=updated');
+  assert.deepEqual(last.quota(), { used: 100, closed: true, ownerId: '1' });
+  const returned = setup({ used: 100, target: { ...applicant, status: 'approved' } });
+  await returned.submit('github_id=2&status=waiting&expected_status=approved');
+  assert.deepEqual(returned.quota(), { used: 99, closed: true, ownerId: '1' });
 });

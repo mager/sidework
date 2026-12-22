@@ -1,3 +1,4 @@
+import { changeAdmission } from './admission.mjs';
 import { ADMIN_COOKIE, isAdminOwner, readAdminSession } from './admin.mjs';
 import { readForm } from './github-auth.mjs';
 
@@ -43,6 +44,8 @@ export async function handleAdminAccess({ request, url, locals, cookies }, { sit
       const account = target.exists ? target.data() : null;
       if (account?.github_id !== targetId || account.status !== expectedStatus || account.status === status) return 'conflict';
 
+      const action = status === 'approved' ? 'grant' : 'return';
+      if (!await changeAdmission(transaction, database, config.ownerId, action)) return 'full';
       transaction.update(targetRef, { status });
       transaction.create(eventRef, {
         actor_github_id: session.sub,
