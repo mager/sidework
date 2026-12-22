@@ -18,7 +18,7 @@
 .waiting-actions { display:flex; align-items:center; gap:12px 24px; flex-wrap:wrap; margin-bottom:16px; }
 .landing-gallery { padding:clamp(36px,4vw,64px) 0 clamp(80px, 10vw, 140px); }
 .landing-section-heading { display:flex; justify-content:space-between; align-items:end; gap:24px; margin-bottom:28px; }
-.landing-section-heading h2 { font-size:clamp(2rem, 3vw, 3rem); font-weight:550; line-height:1.1; letter-spacing:-.04em; margin-top:10px; }
+.landing-section-heading h2 { font-size:clamp(2rem, 3vw, 3rem); font-weight:550; line-height:1.1; letter-spacing:-.018em; margin-top:10px; }
 .landing-projects { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
 .landing-project { min-width:0; }
 .landing-project-image { aspect-ratio: 16 / 10; overflow:hidden; background:var(--sw-surface); }
@@ -36,7 +36,7 @@
 .about-copy p { font-size:clamp(1.125rem, 1.6vw, 1.5rem); line-height:1.6; margin-bottom:1.25em; }
 .about-copy p a { text-decoration:underline; text-underline-offset:4px; }
 /* The full-width illustrated cover keeps its night palette in both themes. */
-.landing { --gutter:max(5.7vw, (100vw - 1440px)/2); color-scheme:dark; }
+.landing { --gutter:max(5.7vw, (100vw - 1440px)/2); }
 .entry-header { padding:16px var(--gutter,4vw); border-bottom:1px solid var(--sw-border); }
 .entry-header nav,.entry-header nav a { display:flex; align-items:center; }
 .entry-header nav { gap:clamp(18px,3vw,44px); font-weight:550; font-size:.9375rem; }
@@ -45,6 +45,7 @@
 .account-showcase { width:100%; margin:0; }
 .account-showcase > :not(.signup-hero) { margin-inline:var(--gutter); }
 .signup-hero {
+  color-scheme:dark; color:#f6f6ff;
   background:linear-gradient(90deg,#050823eb 0%,#05082390 32%,transparent 60%),url(/images/after-hours.webp) center center / cover no-repeat #060926;
   padding:clamp(52px,5.1vw,96px) var(--gutter);
   display:flex; align-items:center; min-height:clamp(540px,43vw,790px);
@@ -53,7 +54,7 @@
 .hero-copy { max-width:52%; }
 .landing-label,.sw-rail-label { display:flex; align-items:center; gap:12px; font:500 .72rem/1.5 var(--sw-mono); text-transform:uppercase; letter-spacing:.12em; color:var(--sw-accent); }
 .landing-label::before { content:''; width:24px; height:12px; transform:skew(-27deg); background:repeating-linear-gradient(90deg,var(--sw-warm) 0 4px,transparent 4px 8px); }
-.signup-hero h1,.about-page h1 { margin:24px 0; font:700 clamp(4rem,7.3vw,8rem)/.98 var(--sw-display); font-stretch:95%; letter-spacing:-.065em; text-wrap:nowrap; }
+.signup-hero h1,.about-page h1 { margin:24px 0; font:660 clamp(4rem,7.3vw,8rem)/1 var(--sw-display); font-stretch:100%; letter-spacing:-.018em; word-spacing:.015em; text-wrap:nowrap; }
 .signup-hero em { display:inline-block; font-style:normal; transform:skew(-10deg); color:var(--sw-accent); text-shadow:0 0 42px #40e6ff30; }
 .signup-hero em span { color:var(--sw-warm); }
 .signup-hero .account-intro { max-width:39ch; margin:0; color:#d6daef; font-size:clamp(1.06rem,1.43vw,1.35rem); line-height:1.5; text-wrap:pretty; }
@@ -74,7 +75,7 @@
 .about-page h1 { text-wrap:balance; }
 .about-copy p a { color:var(--sw-accent); }
 @media(max-width:1050px) {
-  .signup-hero { background-position:60% center; }
+  .signup-hero { background-position:60% center; background-image:linear-gradient(90deg,#060926 0%,#060926d9 38%,transparent 75%),url(/images/after-hours.webp); }
   .hero-copy { max-width:54%; }
   .signup-hero h1 { font-size:7.5vw; }
 }
@@ -85,7 +86,7 @@
   .signup-hero { display:block; min-height:0; padding-block:42px 51vw; position:relative; isolation:isolate; background:#060926; }
   .signup-hero::after { content:''; position:absolute; inset:auto 0 0; height:59vw; z-index:-1; background:linear-gradient(#060926,transparent 17%),url(/images/after-hours.webp) 84% bottom/cover; }
   .hero-copy { max-width:100%; }
-  .signup-hero h1,.about-page h1 { font-size:clamp(2.75rem,13vw,5.5rem); margin:18px 0; }
+  .signup-hero h1,.about-page h1 { font-size:clamp(2.75rem,14vw,5.5rem); margin:18px 0; }
   .signup-hero .account-form { margin:24px 0 12px; }
   .signup-hero .sw-primary { min-height:52px; font-size:.95rem; padding-inline:14px; gap:8px; }
   .signup-hero .entry-error { font-size:.875rem; }
@@ -101,5 +102,9 @@
   .signup-hero .account-note { font-size:.8rem; }
   .landing-label { font-size:.625rem; }
   .signup-hero .sw-primary svg:last-child { margin-left:auto; }
+}
+@media(max-width:360px) {
+  .signup-hero .sw-primary svg:last-child { display:none; }
+  .signup-hero .sw-primary { font-size:.875rem; }
 }
 @media(prefers-reduced-motion:reduce) { .signup-hero .sw-primary:hover svg:last-child { transform:none; } }

@@ -11,14 +11,14 @@ import Icon from './SideworkIcon.astro';
       </div>
       <div id="client-fields" hidden>
         <label for="draft-client">Client name (optional)<input id="draft-client" name="clientName" maxlength="80" autocomplete="off" disabled/></label>
-        <p>Client work stays out of your profile and showcase. If you previously published this project, <a href="/showcase/">unpublish the old snapshot</a> separately.</p>
+        <p>Client work stays out of your profile and showcase. {Astro.locals.account && <>If you previously published this project, <a href="/showcase/">unpublish the old snapshot</a> separately.</>}</p>
       </div>
       <label for="draft-name">Project name<input id="draft-name" name="name" required maxlength="60" autocomplete="off"/></label>
       <div class="sw-form-grid sw-planning">
         <label for="draft-next">Next step<input id="draft-next" name="nextStep" maxlength="180" placeholder="What needs to happen next?"/></label>
         <label for="draft-due">Due date<input id="draft-due" name="dueDate" type="date" max="9999-12-31"/></label>
       </div>
-      <p class="sw-planning-note">Only you can see your next step and due date.</p>
+      <p class="sw-planning-note">Next steps and due dates stay out of your showcase.</p>
       <label for="draft-description">What does it do? <span>Explain the problem it solves and how it works.</span><textarea id="draft-description" name="description" maxlength="280" rows="3" required></textarea></label>
       <label for="draft-url">Project or demo URL (optional)<input id="draft-url" name="url" type="url" maxlength="2048" placeholder="https://example.com"/></label>
       <details class="sw-story-details"><summary>Project story & technology <Icon name="plus" size={16}/></summary>

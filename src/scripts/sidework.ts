@@ -1,4 +1,4 @@
-import { STORAGE_KEY, safeUrl, cleanProject, projectKey, readState, mergeProjects, filterContributions, githubContribution } from './sidework-state.mjs';
+import { STORAGE_KEY, safeUrl, cleanProject, projectKey, LEGACY_FEATURED, readState, mergeProjects, filterContributions, githubContribution } from './sidework-state.mjs';
 import { withLatestContributionDrafts } from './contribution-drafts.mjs';
 
 import { MAX_FEATURED, STAGES, showcaseProjects, saveProjectDraft, toggleFeatured, moveFeatured, exportShowcase } from './project-drafts.mjs';
@@ -50,7 +50,7 @@ const save = () => {
   catch { storageAvailable = false; notify('Browser storage is unavailable. Your changes work for this visit but will not survive a reload.', true); return false; }
 };
 const catalog = state.includeExamples ? seed.projects : [];
-const defaultShowcase = state.includeExamples ? ['homeport','moodsh','perch','prxps'] : [];
+const defaultShowcase = state.includeExamples ? LEGACY_FEATURED : [];
 let editorActive = false;
 let editingId = '';
 let editorBaseline = '';
@@ -101,7 +101,9 @@ function renderProjects() {
     (workType === 'all' || (project.workType || 'personal') === workType) &&
     (!stageFilter?.value || project.stage === stageFilter.value) && projectMatches(project, query.value));
   const list = $('#project-list'); list.replaceChildren();
-  $('#project-count').textContent = `${filtered.length} of ${all.length} projects`;
+  const count = all.length === 1 ? 'project' : 'projects';
+  $('#project-count').textContent = filtered.length === all.length
+    ? `${all.length} ${count}` : `${filtered.length} of ${all.length} ${count}`;
   $('#project-empty').hidden = filtered.length !== 0;
   $('#project-empty').textContent = all.length ? 'No matching projects. Change the search or filters.' : 'No projects yet. Import from GitHub or add your first project.';
   const summary = document.getElementById('workspace-summary');
@@ -274,6 +276,7 @@ function updateEditorPreview() {
 function openEditor(project?: Project) {
   if (editorDirty() && !window.confirm('Discard the unsaved changes to this project?')) return;
   form.reset();
+  $('#feedback').hidden = true;
   for (const control of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input,textarea,select')) control.value=control.name === 'features' ? (project?.features || []).join('\n') : String((project as any)?.[control.name] || '');
   typeField.value = project ? project.workType || 'personal' : workType === 'client' ? 'client' : 'personal';
   syncClientFields();

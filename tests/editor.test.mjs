@@ -146,7 +146,9 @@ test('client editor saves a linkless project, filters by type, searches client n
   doc.querySelector('#add-project').click();
   fill(dom,'name','Dashboard'); fill(dom,'workType','client'); fill(dom,'clientName','North <b>studio</b>');
   fill(dom,'stage','building'); fill(dom,'nextStep','Send review'); fill(dom,'dueDate','2027-03-12');
-  await submit(dom);
+  fill(dom,'description','Review a dashboard.');
+  assert.ok(doc.querySelector('#project-form').checkValidity());
+  doc.querySelector('#project-form').requestSubmit(); await settle();
   const list = doc.querySelector('#project-list');
   assert.match(list.textContent,/North <b>studio<\/b>/);
   assert.match(list.textContent,/Send review/);

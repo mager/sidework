@@ -1,4 +1,4 @@
-import { cleanProject, mergeProjects, projectKey, validateTracking } from './sidework-state.mjs';
+import { cleanProject, mergeProjects, projectKey, validateTracking, LEGACY_FEATURED } from './sidework-state.mjs';
 import { validateMetadata } from './project-metadata.mjs';
 import { draftOwnerFields } from './draft-identity.mjs';
 export const MAX_FEATURED = 6;
@@ -11,14 +11,15 @@ export function saveProjectDraft(state, values, seed = []) {
   validateMetadata(values);
   validateTracking(values);
   const project = cleanProject({ ...values, local:true });
-  if (!project || !project.id) throw new Error('Add a project name and a valid project URL.');
+  if (!project || !project.id) throw new Error('Enter a project name and check any project link.');
   if (mergeProjects(seed,state.projects).some(item => item.id !== project.id && projectKey(item) === projectKey(project))) throw new Error('This project is already in your workbench. Edit the existing project instead.');
   if (state.projects.length >= 5000 && !state.projects.some(item => item.id === project.id)) throw new Error('This browser holds up to 5,000 drafts. Remove a draft before adding another.');
   const projects = [...state.projects];
   const index = projects.findIndex(item => item.id === project.id);
   if (index < 0) projects.unshift(project); else projects[index] = project;
-  if (project.workType === 'client' && state.showcase) {
-    return { ...state, projects, showcase: state.showcase.filter(id => id !== project.id) };
+  if (project.workType === 'client') {
+    const order = state.showcase ?? (state.includeExamples ? LEGACY_FEATURED : []);
+    return { ...state, projects, showcase: order.filter(id => id !== project.id) };
   }
   return {...state,projects};
 }

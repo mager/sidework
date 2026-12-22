@@ -1,4 +1,4 @@
-import { cleanProject, projectKey } from './sidework-state.mjs';
+import { cleanProject, projectKey, projectMatcher, mergeProjects } from './sidework-state.mjs';
 import { saveProjectDraft } from './project-drafts.mjs';
 
 import { validateMetadata } from './project-metadata.mjs';
@@ -26,10 +26,11 @@ export function parseProfileDraft(value, identity = null) {
 
 export function mergeProfileDraft(state, draft, seed, identity = null) {
   const checked = parseProfileDraft(draft, identity);
+  const match = projectMatcher(mergeProjects(seed, state.projects));
   let next = state;
   const order = [];
   for (const project of checked.projects) {
-    const existing = [...next.projects, ...seed].find(item => item.id === project.id || projectKey(item) === projectKey(project));
+    const existing = match(project);
     if (existing?.workType === 'client') throw new Error('This profile draft matches a client project. Client projects stay private.');
     const id = existing?.id || project.id;
     next = saveProjectDraft(next, { ...project, id, nextStep: existing?.nextStep, dueDate: existing?.dueDate }, seed);

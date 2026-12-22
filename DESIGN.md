@@ -1,25 +1,25 @@
 ---
 name: Sidework
-description: Personal software shown on open pages with clear source evidence.
+description: A private workbench for personal and client projects with a public software gallery.
 colors:
-  dark-ground: "#000000"
-  dark-surface: "#0d0d0d"
-  dark-raised: "#1c1c1c"
-  dark-text: "#ffffff"
-  dark-muted: "#a3a3a3"
-  dark-border: "#333333"
-  dark-accent: "#ffffff"
-  dark-accent-ink: "#000000"
-  dark-state: "#d4d4d4"
-  light-ground: "#ffffff"
-  light-surface: "#fafafa"
-  light-raised: "#f0f0f0"
-  light-text: "#000000"
-  light-muted: "#606060"
-  light-border: "#d4d4d4"
-  light-accent: "#000000"
-  light-accent-ink: "#fff"
-  light-state: "#404040"
+  dark-ground: "#080a16"
+  dark-surface: "#101425"
+  dark-raised: "#1b213a"
+  dark-text: "#f6f6ff"
+  dark-muted: "#adb6cf"
+  dark-border: "#2e3651"
+  dark-accent: "#50f4ed"
+  dark-accent-ink: "#04141e"
+  dark-state: "#ff6697"
+  light-ground: "#f6f7ff"
+  light-surface: "#ffffff"
+  light-raised: "#e1e7fc"
+  light-text: "#10132d"
+  light-muted: "#505975"
+  light-border: "#c2cce4"
+  light-accent: "#006e78"
+  light-accent-ink: "#ffffff"
+  light-state: "#b41955"
 typography:
   wordmark:
     fontFamily: "'Anybody', 'Arial Narrow', sans-serif"
@@ -277,12 +277,12 @@ components:
 
 **Creative North Star: "The work in view"**
 
-Sidework gives personal software room to be seen. Black, white, and neutral gray keep the interface quiet. Open space separates project content without card borders or panel frames. Real screenshots keep their original colors and remain straight.
+Sidework gives personal software room to be seen. A night skyline, electric cyan and coral connect the private workbench and public gallery. Open space separates project content without card borders or panel frames. Real screenshots keep their original colors and remain straight.
 
 Bricolage Grotesque carries reading text, Martian Mono identifies projects and source records, and Anybody marks the brand. Project pages use compact type and images sized to their source quality. Management pages use clear labels and compact controls. The same fonts and palette connect both uses.
 
 **Key Characteristics:**
-- A minimal black and white interface keeps the work in view.
+- Pair every color cue with a label, icon or shape.
 - Light, Dark, and System modes share the same layout and type.
 - Open space separates project content without frames.
 - Real screenshots keep their original colors and natural ratio on detail pages.
@@ -294,17 +294,15 @@ This records the approved work-list direction, the November 5, 2026 project, con
 
 ## Colors
 
-The interface uses black, white, and neutral gray in both themes. Frontmatter values are normative. Color from real project screenshots remains visible.
+Dark uses ink blue with neon accents. Light uses cool white with deep teal and berry accents. Frontmatter values are normative. Color from real project screenshots remains visible.
 
 ### Primary
 
-The action color is white in Dark mode and black in Light mode. It marks actions, focus, selected states, and saved states. Filled controls use the opposite text color.
+The action color is cyan in Dark mode and teal in Light mode. It marks actions, focus, selected states, and saved states. Filled controls use the opposite text color.
 
 ### Neutral
 
-Ground, surface, and raised tones separate content. Primary text has the strongest contrast; muted text supports descriptions and source metadata. Borders define workbench fields, file headers, and Friends rows. Project content and screenshots have no border or panel frame. Local story placeholders use the shared raised surface and primary text. The state tokens supply neutral text for open and closed contributions and errors; explicit labels preserve their meaning. The existing CSS names for these state roles do not imply colored accents.
-
-**The Neutral Interface Rule.** Use only black, white, and neutral gray for interface surfaces, controls, focus, and status. Preserve explicit status labels.
+Ground, surface, and raised tones separate content. Primary text has the strongest contrast; muted text supports descriptions and source metadata. Borders define workbench fields, file headers, and Friends rows. Project content and screenshots have no border or panel frame. The signup cover, Workbench banner, profile and Explore headings, and local story placeholders use the night skyline with light text in both themes. Elsewhere, respect the selected theme. Keep status labels explicit.
 
 **The Source Color Rule.** Keep real software screenshots in their original colors. Do not tint or desaturate them to match the interface.
 
@@ -318,7 +316,7 @@ System is the default. Light and Dark are explicit overrides. The saved choice u
 **Heading and Body Font:** Bricolage Grotesque, with Segoe UI and sans-serif fallbacks.
 **Code Font:** Martian Mono, with a monospace fallback.
 
-All use self-hosted Latin WOFF2 subsets and font-display swap. Anybody and Bricolage support weights 400–700 and widths 75–100%; Martian Mono supports weights 400–500 at 87.5% width. Body text uses automatic optical sizing and the body tracking token. The wordmark uses 82% width. Compact utility, entry, and story headings retain 90% width where the source specifies it.
+All use self-hosted Latin WOFF2 subsets and font-display swap. Anybody and Bricolage support weights 400–700 and widths 75–100%; Martian Mono supports weights 400–500 at 87.5% width. Body text uses automatic optical sizing and the body tracking token. The wordmark pairs a two-color S with slanted Anybody. Compact utility, entry, and story headings retain 90% width where the source specifies it.
 
 ### Hierarchy
 
@@ -349,17 +347,17 @@ All work, Projects, Contributions, and category filters use server-rendered GET 
 
 Settings content is at most 960px wide, with 48px top and 64px bottom padding. Appearance, Workspace, Preview access, and the owner-only Admin link use unboxed sections with 56px top margins. Each section has a flexible description column and an action column, with 20px vertical and 48px horizontal gaps. At 760px, sections stack, their top margins reduce to 40px, and page top padding becomes 28px.
 
-The workbench has a 1536px maximum width, a 204px rail, flexible main area, and 262px context panel. At 1180px side areas reduce to 180px and 225px. At 960px the context panel disappears and the rail becomes 175px. At 700px the shell becomes one flow with wrapping navigation. Main side padding is 32px, 42px from 1440px, 24px at intermediate widths, and 18px on mobile. At 400px, the shared workbench header navigation wraps so that its links and Settings link fit.
+The workbench has a 1536px maximum width, a 204px rail, flexible main area, and 262px context panel. At 1180px side areas reduce to 180px and 225px. At 960px the context panel disappears and the rail becomes 175px. At 700px the shell becomes one flow with scrolling navigation. Main side padding is 32px, 42px from 1440px, 24px at intermediate widths, and 18px on mobile. At 400px, the shared workbench header navigation wraps so that its links and Settings link fit.
 
-Editor, showcase, Agents, and Review hide the context panel. The editor splits form and preview equally above 960px, with a clamp(28px, 4vw, 64px) gap, reduced to 28px at 1180px. Its preview sticks 24px below the top, with internal scrolling capped at calc(100dvh - 48px). At 960px it follows the form without a height cap. Paired form fields stack at 1180px. Private showcase entries alternate 90% and 80% widths, become full width at 960px, and reduce vertical margins on mobile.
+My projects, Editor, showcase, Agents, and Review hide the context panel. The editor splits form and preview equally above 960px, with a clamp(28px, 4vw, 64px) gap, reduced to 28px at 1180px. Its preview sticks 24px below the top, with internal scrolling capped at calc(100dvh - 48px). At 960px it follows the form without a height cap. Paired form fields stack at 1180px. Private showcase entries alternate 90% and 80% widths, become full width at 960px, and reduce vertical margins on mobile.
 
-GitHub signup uses two columns up to a total width of 1240px, with a 1.3:1 column ratio. The gallery heading uses Bricolage at weight 550, 95% width, 1.02 line height, -.04em tracking, and a 13ch measure. Its responsive scale reaches 5.25rem on desktop and ranges from 2.5rem to 4.5rem below 800px. Supporting copy uses 1.125rem–1.25rem and a 36ch measure. The example section has a 1.5rem–1.75rem heading, 1.125rem mono project names, and 1rem descriptions. The signup form sits beside three real project thumbnails with names and short descriptions. At 800px and below, the examples stack below the form. The waiting page uses a centered 560px content column with 24px side margins. Both pages use open space and a Bricolage Grotesque heading. The waiting account uses a Martian Mono @handle. At 650px and below, the signup action fills the form width. Import content remains at most 920px wide, with 24px side margins and a 580px form. At 650px import actions and footers wrap, and the import form button uses full width. Its bottom action bar remains sticky. Agents content is at most 960px wide. Commands and manual-copy text wrap or scroll inside their own surfaces.
+GitHub signup pairs an oversized two-line heading and one GitHub action with a full-width illustrated skyline. At 800px and below, the skyline sits below the copy. Three real software captures follow in a responsive gallery. The waiting page uses a centered 560px content column with 24px side margins. Both pages use open space and a Bricolage Grotesque heading. The waiting account uses a Martian Mono @handle. At 650px and below, the signup action fills the form width. Import content remains at most 920px wide, with 24px side margins and a 580px form. At 650px import actions and footers wrap, and the import form button uses full width. Its bottom action bar remains sticky. Agents content is at most 960px wide. Commands and manual-copy text wrap or scroll inside their own surfaces.
 
 Friends uses a 1040px maximum content width with 24px side margins. The welcome row pairs a compact heading with the first-project action. Profile rows align identity and actions horizontally. At 760px and below, navigation takes a separate row, the welcome and profile rows stack, and side margins reduce to 16px.
 
 ### Owner admin
 
-The admin site is a separate Vercel project from the same repository. It extends the shared monochrome palette, fonts, buttons, and Built with Astra footer. Its header shows the Sidework wordmark with an admin label, Open Sidework, and signed-in owner controls. The main view shows signup counts, search, status and consent filters, and an account table with an Access column. Dates use America/Chicago. Status and consent use explicit text. Waiting accounts show Grant access. Approved accounts show Manage access, which expands to explain that drafts stay saved and to confirm Return to waiting. The owner row shows an Owner label.
+The admin site is a separate Vercel project from the same repository. It extends the shared palette, fonts, buttons, and Built with Astra footer. Its header shows the Sidework wordmark with an admin label, Open Sidework, and signed-in owner controls. The main view shows signup counts, search, status and consent filters, and an account table with an Access column. Dates use America/Chicago. Status and consent use explicit text. Waiting accounts show Grant access. Approved accounts show Manage access, which expands to explain that drafts stay saved and to confirm Return to waiting. The owner row shows an Owner label.
 
 The page gutter is clamp(16px, 4vw, 64px). Main content has 32px top and 48px bottom padding. The heading uses Bricolage at 2rem–3rem; @handles use Martian Mono. Fields and actions are at least 44px high. Status and Email updates use labeled native radio groups with visible choices, a neutral selected fill, and keyboard focus. Each group stays on one line; at 450px and below each group uses a full row. Search retains a single border. Filter submits by POST and Clear resets the form. At 800px and below, the header wraps, search takes a full row, and each table row becomes a two-column field grid with the identity across both columns. Each field displays its label. At 450px and below, header navigation takes a full row. Login uses an open column at most 560px wide. Loading failures and empty search results have explicit messages.
 
@@ -385,11 +383,11 @@ Use compact rectangular controls. The shared workbench panel radius is 4px. The 
 
 Workbench buttons retain a 42px minimum height, 6px radius, and 9px by 13px padding. Primary actions use the high-contrast action fill; secondary actions use a transparent fill and border. Hover raises the surface. Disabled actions use 0.6 opacity; disabled reorder controls use a default cursor. Project-page Save and Follow use 44px minimum-height controls without borders and explicit pressed states. Secondary controls use the shared surface fill.
 
-Story fields and token fields use 48px minimum height and 12px by 14px padding. Entry fields use 13px by 15px padding. Textareas resize vertically. Focus uses a 2px accent outline offset 4px; the search group uses a 2px offset. Native required, URL, and length constraints remain. Errors use neutral state text and an explicit message.
+Story fields and token fields use 48px minimum height and 12px by 14px padding. Entry fields use 13px by 15px padding. Textareas resize vertically. Focus uses a 2px accent outline offset 4px; the search group uses a 2px offset. Native required, URL, and length constraints remain. Errors use warm state text and an explicit message.
 
 ### Account entry
 
-Signup uses one GitHub action. Missing configuration disables the action and shows a clear unavailable message. The waiting page shows the signed-in @handle and three steps from signup to the Workbench. Check access is the main action. The public profile link and Sign out are secondary. Signup form buttons have a 48px minimum height. Error messages use the shared neutral palette. No email delivery or immediate tool access is promised.
+Signup uses one GitHub action. Missing configuration disables the action and shows a clear unavailable message. The waiting page shows the signed-in @handle and three steps from signup to the Workbench. Check access is the main action. The public profile link and Sign out are secondary. Signup form buttons have a 48px minimum height. Error messages use the warm accent. No email delivery or immediate tool access is promised.
 
 ### Settings and theme control
 
@@ -413,7 +411,7 @@ The private editor reuses shared fields and buttons. Its preview sits beside the
 
 ### Friends rows
 
-Friends reuses the home header, Saved popover, account avatar, and shared monochrome controls. Border-separated rows place a 52px portrait beside a Martian Mono @handle and Bricolage description. View work and Follow or Unfollow use the existing button styles. The empty view uses the same border treatment, a compact icon, a short heading, and an Explore link. The footer has no top border, so the final profile row does not produce two consecutive dividers. Status messages use a bordered text block and the shared neutral colors. Workspace reset and restore live in Settings.
+Friends reuses the home header, Saved popover, account avatar, and shared controls. Border-separated rows place a 52px portrait beside a Martian Mono @handle and Bricolage description. View work and Follow or Unfollow use the existing button styles. The empty view uses the same border treatment, a compact icon, a short heading, and an Explore link. The footer has no top border, so the final profile row does not produce two consecutive dividers. Status messages use a bordered text block and the shared theme colors. Workspace reset and restore live in Settings.
 
 ### Saved collection and feedback
 
@@ -421,9 +419,11 @@ Saved opens a native popover near the header, at 76px from the top and 28px from
 
 ### Workbench stories and review
 
+My projects opens first. Filter by Personal or Client and stage, and search names, tools, next steps and clients. Optional client names appear only in private views and account backups. Next steps and due dates stay private. Client projects cannot be featured, exported in profile drafts or published. Changing a private draft leaves previously published snapshots intact. The showcase manager handles unpublishing.
+
 Forms edit name, purpose, tagline, stage, stack, screenshot and alt text, source, motivation, and learning. Text updates the live preview; screenshot updates wait for a committed field change. HTTPS images fit without cropping and show a failure message if needed. Save failures keep unsaved text and previous stored state. Seed edits are private copies; the public snapshot stays unchanged. Approved accounts load server drafts before editing. Legacy sessions retain browser storage. Save and conflict messages keep the form available and offer a recovery download.
 
-Up to six projects form a private ordered draft. Feature has a pressed state; named earlier/later buttons retain focus after rerender and disable at their limits. Account exports contain selected stories in order, the current @handle, and numeric GitHub ID. Review names the account and rejects another account’s draft before offering a save. Legacy version 1 and account version 2 backups restore after explicit review and Save these projects. Agent links use the same review path. Matching stories and order are updated together; other projects and plans remain. There is no public publishing action.
+Up to six personal projects form a private ordered draft. Feature has a pressed state; named earlier/later buttons retain focus after rerender and disable at their limits. Account exports contain selected stories in order, the current @handle, and numeric GitHub ID. Review names the account and rejects another account’s draft before offering a save. Legacy version 1 and account version 2 backups restore after explicit review and Save these projects. Agent links use the same review path. Matching stories and order are updated together; other projects and plans remain. The separate showcase manager publishes one reviewed personal project.
 
 The shared storage status names private account storage or this browser. The compact Backups disclosure offers all loaded account drafts as a download, explicit browser-draft review, and full account backup restore. Review lists projects and contributions. Browser import gives saved account fields and order priority and keeps browser originals. Full restore states that it replaces all private drafts and order, shows current counts, and asks the user to download a copy first. It requires the same numeric account ID and an explicit Restore this backup action. A same-page save invalidates an open import or restore review. Loading and saving disable the active editor. Failed saves retain changes; conflicts do not merge silently.
 
@@ -435,7 +435,7 @@ Explore links to the GitHub library. Its Repositories, Stars, and Forks views sh
 
 ### Provenance and footer
 
-The portrait is the existing @hopperdraws illustration. Screenshot origins are in docs/assets.json; they keep their original colors. Font licenses are in public/fonts. Every main footer carries “Built with Astra”. No generated image or simulated developer activity defines this system.
+The portrait is the existing @hopperdraws illustration. Screenshot origins are in docs/assets.json; they keep their original colors. Font licenses are in public/fonts. The decorative skyline is documented in [After hours artwork](docs/superpowers/specs/after-hours-art.md). Never use generated artwork as source evidence.
 
 ## Do's and Don'ts
 
@@ -449,13 +449,13 @@ The portrait is the existing @hopperdraws illustration. Screenshot origins are i
 - **Do** state that reviewed drafts save to the approved account, or in this browser for legacy sessions, and do not publish.
 
 ### Don't:
-- **Don't** add colored interface accents or remove color from source screenshots.
+- **Don't** remove color from source screenshots.
 - **Don't** use Anybody for content headings.
 - **Don't** restore project tabs, framed project panels, the public manifest, floating dock, or marketing close.
 - **Don't** add tilted screenshots, perspective drift, or a simulated terminal.
 - **Don't** invent source records, people, activity counts, or learning outcomes.
 - **Don't** claim that an agent can read private drafts, write drafts, or publish a profile.
 
-## Gallery voice — November 15, 2026
+## Gallery voice
 
-Position Sidework as “the official personal software gallery of the internet.” The signup headline is “The internet’s personal software gallery.” Signup copy explains the discovery problem. Anyone can build software now, and finding what people make is still hard. Explore uses “Find software people make.” Keep access copy direct: browsing the public profile is available; new accounts join a waitlist for private tools. Do not imply that signup publishes a profile. Keep authored project descriptions, evidence, and state labels unchanged.
+“Your work, after hours.” introduces a private workbench for personal experiments and client work. Explore uses “Find software people make.” Keep access copy direct: browsing the public profile is available; new accounts join a waitlist for private tools. Do not imply that signup publishes a profile. Keep authored project descriptions, evidence, and state labels unchanged.

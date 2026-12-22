@@ -24,6 +24,10 @@ The server derives the document ID from the approved account session. Both metho
 
 The Firestore transaction reads the current account and draft record. It verifies the numeric ID and approval before reading or saving drafts. A write succeeds only when its revision matches the saved revision. It then increases the revision by one. A stale write returns 409 and cannot replace newer work. Database errors fail closed. Responses use `private, no-store`.
 
+Projects without a link store an empty `url` and match by stable ID. A source link takes priority over the demo URL when matching linked projects. A review that identifies different saved projects by ID and link fails before offering a save.
+
+Omitted `workType` means personal. Client projects store `workType` as `client` and may include `clientName` (80 characters). Both types support `nextStep` (180 characters) and `dueDate` (YYYY-MM-DD). Only personal projects may be featured or published. Profile files exclude planning fields, and reviewing one preserves saved planning fields. Full account backups contain client work and private plans. Changing a draft does not revoke a previously published snapshot.
+
 Limits are 5,000 projects, 20 contribution drafts, six featured projects, and 700,000 UTF-8 bytes. The API checks streamed request size even if Content-Length is missing or false. Validation rejects unknown fields, malformed records, duplicate IDs or project sources, unsafe URLs, and featured IDs that do not refer to saved projects. It does not silently remove invalid records. Existing text, metadata, and URL limits still apply.
 
 ## Browser draft import

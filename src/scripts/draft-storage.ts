@@ -37,7 +37,7 @@ export async function openDraftWorkspace(root: HTMLElement, seed: any[] = [], ch
   element('review-note').textContent=`${drafts.projects.length} projects · ${drafts.contributionDrafts.length} contributions. ${overwrite?`This replaces all account drafts and featured order. Currently saved: ${current.projects.length} projects and ${current.contributionDrafts.length} contributions. Download account drafts first to keep a copy.`:'Saved account stories and featured order take priority. Browser originals stay unchanged.'} Nothing is published.`;
   element('confirm').textContent=overwrite?'Restore this backup':'Save to my account';
   const list=element('review-list');list.replaceChildren();
-  for(const [kind,items] of [['Project',drafts.projects],['Contribution',drafts.contributionDrafts]] as const)for(const item of items){const li=document.createElement('li');li.textContent=`${kind}: ${item.name}${drafts.showcase.includes(item.id)?' · Featured':''}`;list.append(li);}
+  for(const [kind,items] of [['Project',drafts.projects],['Contribution',drafts.contributionDrafts]] as const)for(const item of items){const li=document.createElement('li');li.textContent=`${item.workType === 'client' ? 'Client project' : kind}: ${item.name}${drafts.showcase.includes(item.id)?' · Featured':''}`;list.append(li);}
   element('review').hidden=false;element('review-title').setAttribute('tabindex','-1');element('review-title').focus();
  };
  element('export').addEventListener('click',()=>{try{download(workspace.backup());}catch(error:any){message(error.message);}});

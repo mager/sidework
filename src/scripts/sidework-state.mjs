@@ -15,6 +15,23 @@ export function projectKey(project) {
   const link = project.source || project.url;
   return link ? link.replace(/\/$/, '').toLowerCase() : `id:${project.id}`;
 }
+export const LEGACY_FEATURED = ['homeport', 'moodsh', 'perch', 'prxps'];
+
+// Match against the saved collection before importing. Never let array order
+// decide which story to replace when a repository has changed hands.
+export function projectMatcher(projects) {
+  const byId = new Map(projects.map(project => [project.id, project]));
+  const byLink = new Map(projects.map(project => [projectKey(project), project]));
+  return project => {
+    const idMatch = byId.get(project.id);
+    const linkMatch = byLink.get(projectKey(project));
+    if (idMatch && linkMatch && idMatch.id !== linkMatch.id) {
+      throw new Error('The ID and link match different projects. Check the draft before importing.');
+    }
+    return idMatch || linkMatch;
+  };
+}
+
 export function validateTracking(value) {
   if (value.workType !== undefined && !['personal', 'client'].includes(value.workType)) throw new Error('Choose Personal or Client.');
   if (value.clientName && value.workType !== 'client') throw new Error('Client names belong to client projects only.');

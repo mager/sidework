@@ -170,6 +170,7 @@
 .studio-work-copy h2 { font-size:1.15rem; }
 @media(max-width:760px) {
   .studio-main > :is(.studio-maker,.studio-discovery) { background-position:76% 50%; padding-block:32px; }
+  .studio-main > .studio-discovery { background-image:linear-gradient(90deg,#080923f5,#0809238c),url(/images/after-hours.webp); }
   .studio-maker .studio-avatar img { width:44px; height:44px; }
   .studio-maker-actions > a { justify-content:center; }
   .studio-work-filters { gap:20px; margin-top:8px; }

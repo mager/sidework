@@ -46,3 +46,39 @@ test('browser import respects account client classification and preserves unrela
   assert.equal(imported.projects[0].clientName, 'Studio');
   assert.deepEqual(workspace.reviewRecovery(workspace.backup()), validateAccountDrafts(account));
 });
+
+test('split ID and link matches never feature or overwrite the wrong project in either import path', async () => {
+  const linked = { ...personal, url: 'https://example.com/first' };
+  const old = { ...linked, id: client.id };
+  const browser = { version: 1, includeExamples: false, projects: [old], showcase: [old.id] };
+  for (const projects of [[linked, client], [client, linked]]) {
+    const account = { ...drafts, projects, showcase: [] };
+    assert.throws(() => mergeProfileDraft(account, exportShowcase(browser, browser.projects, []), []), /different projects/);
+    const workspace = createDraftWorkspace({ identity: { githubId: '123', handle: '@builder' },
+      storage: { getItem: () => JSON.stringify(browser) }, fetcher: async () => Response.json({ revision: 1, drafts: account }) });
+    await workspace.load();
+    assert.throws(() => workspace.reviewBrowserImport(), /different projects/);
+    assert.deepEqual(workspace.read().showcase, []);
+  }
+});
+
+test('converting a legacy example back to personal requires explicitly featuring it again', () => {
+  const seed = [{ ...personal, id: 'homeport' }, { ...personal, id: 'perch' }];
+  const original = { projects: [], includeExamples: true, showcase: null };
+  const privateCopy = saveProjectDraft(original, { ...client, id: 'homeport' }, seed);
+  const reverted = saveProjectDraft(privateCopy, seed[0], seed);
+  const result = exportShowcase(reverted, mergeProjects(seed, reverted.projects), ['homeport', 'perch']);
+  assert.deepEqual(result.projects.map(item => item.id), ['perch']);
+});
+
+test('profile transfer omits private planning data and preserves it on story review', () => {
+  const project = { ...personal, nextStep: 'Send a contract', dueDate: '2027-01-01' };
+  const state = { ...drafts, projects: [project] };
+  const draft = exportShowcase(state, state.projects, []);
+  assert.doesNotMatch(JSON.stringify(draft), /nextStep|dueDate/);
+  draft.projects[0].name = 'New name';
+  const [saved] = mergeProfileDraft(state, draft, []).projects;
+  assert.equal(saved.nextStep, project.nextStep);
+  assert.equal(saved.dueDate, project.dueDate);
+  assert.equal(saved.name, 'New name');
+});

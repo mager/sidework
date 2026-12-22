@@ -29,7 +29,8 @@ const hasMagerShowcase = showcases.some(showcase => showcase.githubId === '17733
     <h1>Find software people make.</h1>
     <p>Browse work that Sidework builders chose to share.</p>
     <div class="discovery-actions">
-      {Astro.locals.account && <a class="sw-button sw-primary" href="/showcase/">Your showcase <Icon name="arrow" size={16} /></a>}
+      <a class="sw-button sw-primary" href="/workbench/#projects">My projects <Icon name="arrow" size={16} /></a>
+      {Astro.locals.account && <a class="sw-button" href="/showcase/">Your showcase <Icon name="arrow" size={16} /></a>}
       <a class="sw-button" href="/onboarding/?view=stars">Your stars and forks <Icon name="arrow" size={16} /></a>
     </div>
   </header>
@@ -61,10 +62,6 @@ const hasMagerShowcase = showcases.some(showcase => showcase.githubId === '17733
 </StudioLayout>
 
 <style>
-  .studio-discovery {
-    padding-block-end: 0;
-  }
-
   .discovery-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
   .studio-discovery .discovery-actions a {

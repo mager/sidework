@@ -1,16 +1,16 @@
 import { validateAccountDrafts } from './account-draft-data.mjs';
-import { cleanProject, projectKey } from './sidework-state.mjs';
+import { cleanProject, projectMatcher, LEGACY_FEATURED } from './sidework-state.mjs';
 import { withLatestContributionDrafts } from './contribution-drafts.mjs';
 
 const emptyDrafts = () => ({ projects: [], showcase: [], contributionDrafts: [] });
 
 function combineDrafts(saved, incoming) {
   const projects = [...saved.projects], mapped = new Map();
+  const match = projectMatcher(saved.projects);
   for (const project of incoming.projects) {
-    const index = projects.findIndex(item => item.id === project.id || projectKey(item) === projectKey(project));
-    const id = index < 0 ? project.id : projects[index].id;
-    mapped.set(project.id, id);
-    if (index < 0) projects.push(project);
+    const existing = match(project);
+    mapped.set(project.id, existing?.id || project.id);
+    if (!existing) projects.push(project);
   }
   const contributionDrafts = [...saved.contributionDrafts];
   for (const story of incoming.contributionDrafts) {
@@ -94,7 +94,7 @@ export function createDraftWorkspace({ identity = null, storage, key, fetcher = 
     },
     reviewBrowserImport(seed = []) {
       const value = local();
-      const order = value.showcase || (value.includeExamples !== false ? ['homeport', 'moodsh', 'perch', 'prxps'] : []);
+      const order = value.showcase || (value.includeExamples !== false ? LEGACY_FEATURED : []);
       const projects = [...(value.projects || [])];
       for (const id of order) if (value.includeExamples !== false && !projects.some(project => project.id === id)) {
         const project = seed.find(item => item.id === id);

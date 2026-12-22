@@ -1,6 +1,6 @@
 # Sidework
 
-The official personal software gallery of the internet.
+A private workbench for personal projects and client work, with a public gallery for personal software.
 
 Sidework connects three parts of a developer’s work: the projects they build, the changes they make to shared tools, and the things they want to learn next. This first prototype uses @mager’s real projects and public contribution evidence.
 
@@ -53,7 +53,7 @@ Normal links open separate detail pages with no content borders or panel frames.
 - Markdown export of the public work record.
 - Responsive layouts, keyboard navigation, and Light, Dark, and System themes.
 
-The interface uses black, white, and neutral gray to keep attention on the work. Project screenshots retain their original colors. System is the default theme. The theme selector appears only in Settings → Appearance. Home and Friends use the same header, including Saved and Import projects. Signed-in headers show the GitHub avatar at the far right; it links to Settings and has an accessible @handle label. Waiting accounts return to their waitlist status, and legacy sessions use a profile icon. A saved choice applies before paint; System follows changes to the device theme. Theme changes also update other open tabs. Without JavaScript, CSS follows the device theme.
+The interface uses an illustrated night skyline, cyan actions and coral highlights. Light mode uses teal and berry accents. Project screenshots retain their original colors. System is the default theme. The theme selector appears only in Settings → Appearance. Home and Friends use the same header, including Saved and Import projects. Signed-in headers show the GitHub avatar at the far right; it links to Settings and has an accessible @handle label. Waiting accounts return to their waitlist status, and legacy sessions use a profile icon. A saved choice applies before paint; System follows changes to the device theme. Theme changes also update other open tabs. Without JavaScript, CSS follows the device theme.
 
 ## Owner admin
 
@@ -84,7 +84,7 @@ The weekly goal counts distinct saved projects marked submitted by the user. It 
 
 ## Typography
 
-Anybody gives the wordmark its narrow, rounded shape. Bricolage Grotesque supports headings, descriptions, navigation, and controls. Automatic optical sizing, .005em body tracking, and 1.6 line height keep small text clear. Martian Mono marks project names, @handles, repository identifiers, and agent commands. Compact headings and source labels keep the focus on the software; descriptions retain the reading face. Text sizes use rem units. The signup page leads with a large gallery headline and short copy about personal software. Gallery descriptions use 1rem at all widths; larger maker handles and project names give the list a clearer reading order. The waitlist page explains access for new accounts.
+Anybody gives the wordmark its narrow, rounded shape. Bricolage Grotesque supports headings, descriptions, navigation, and controls. Automatic optical sizing, .005em body tracking, and 1.6 line height keep small text clear. Martian Mono marks project names, @handles, repository identifiers, and agent commands. Compact headings and source labels keep the focus on the software; descriptions retain the reading face. Text sizes use rem units. The signup page pairs a two-line headline with a [decorative skyline](docs/superpowers/specs/after-hours-art.md). Gallery descriptions use 1rem at all widths; larger maker handles and project names give the list a clearer reading order. The waitlist page explains access for new accounts.
 
 The three active Latin WOFF2 subsets are self-hosted. They are self-hosted with `font-display: swap`; the interface and display fonts are preloaded. No external font request is needed. Other writing systems use the fallback stack. Sources and SIL Open Font Licenses are in `public/fonts/`.
 
@@ -98,11 +98,17 @@ See [the MVP and V1 release plan](docs/mvp.md) for acceptance checks and current
 
 Keep project ownership separate from upstream contribution credit. Keep activity separate from learning and impact. Never rank people by raw commit counts.
 
+## Personal and client projects
+
+Open [My projects](https://sidework.dev/workbench/#projects) and choose **Add a project**. Choose Personal or Client, enter the name and description, and optionally add a client name, stage, next step and due date. No repository or demo link is required. Filter the list by project type and stage, or search for a client, project, next step or tool. Existing projects and GitHub imports start as Personal unless already classified.
+
+Client projects stay out of featured selections, profile draft files and showcase publishing. Changing a featured project to Client removes it from the selection. A previously published snapshot stays online until you unpublish it in [Your showcase](https://sidework.dev/showcase/). Changing a project back to Personal clears the client name. Next steps and due dates are private for both types. Full private account backups include all planning fields.
+
 ## Project stories and profile drafts
 
-A fresh workbench starts without projects or featured selections. Import repositories or create a story, then open My projects → Edit story. Older browser version 1 workspaces without an `includeExamples` field keep the seeded examples. Account workspaces start empty. Explicit browser import includes selected examples as private copies; it does not change the committed public profile. The editor previews safe text, HTTPS screenshots, and project links. It warns before discarding unsaved changes and retains the form when a save fails.
+A fresh workbench starts without projects or featured selections. Import repositories or create a story, then open My projects → Edit project. Older browser version 1 workspaces without an `includeExamples` field keep the seeded examples. Account workspaces start empty. Explicit browser import includes selected examples as private copies; it does not change the committed public profile. The editor previews safe text, HTTPS screenshots, and project links. It warns before discarding unsaved changes and retains the form when a save fails.
 
-Feature up to six projects, then open Profile draft to change their order. Export draft downloads selected stories as `sidework-profile-draft.json`, marked `private-draft`. This export includes projects only; it does not include contribution drafts. Review a draft file restores a backup or opens an agent-prepared file after review. Agents can also return a direct review link. Saving a reviewed profile draft updates matching private stories and replaces featured order; unrelated projects, contribution drafts, and weekly plans remain. Approved accounts save to the server; legacy sessions save in this browser. Public publishing is not connected.
+Feature up to six personal projects, then open Profile draft to change their order. Export draft downloads selected stories as `sidework-profile-draft.json`, marked `private-draft`. This export includes projects only; it does not include contribution drafts. Review a draft file restores a backup or opens an agent-prepared file after review. Agents can also return a direct review link. Saving a reviewed profile draft updates matching private stories and replaces featured order; unrelated projects, contribution drafts, and weekly plans remain. Approved accounts save to the server; legacy sessions save in this browser. Publishing one reviewed personal project is a separate step in Your showcase.
 
 Backups offers a separate download of all loaded account projects, contribution drafts, and featured order. It also offers explicit review of browser drafts and full account backup restore. Full restore replaces all private drafts and order after review; download the current account drafts first. The backup must have the same numeric account ID. Failed saves retain changes and offer a recovery download.
 

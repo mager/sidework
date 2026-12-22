@@ -12,7 +12,7 @@ const seed = JSON.stringify(projects.map(project=>({...project,image:project.ima
   <button type="button" class="sw-button" id="draft-storage-export">Download account drafts</button>
   <button type="button" class="sw-button" id="draft-storage-import">Review browser drafts</button>
   <label class="draft-storage-file">Review a backup<input type="file" id="draft-storage-file" accept=".json,application/json"/></label>
- </div><p>Backups contain private project and contribution drafts. Browser drafts stay here until you import them.</p></details>
+ </div><p>Backups include client names, project plans and private stories. Browser drafts stay here until you import them.</p></details>
  <section class="draft-storage-review" id="draft-storage-review" aria-labelledby="draft-storage-review-title" hidden>
   <h2 id="draft-storage-review-title">Review draft import</h2><p id="draft-storage-review-note"></p><ul id="draft-storage-review-list"></ul>
   <div class="draft-storage-actions"><button type="button" class="sw-button sw-primary" id="draft-storage-confirm">Save to my account</button><button type="button" class="sw-button" id="draft-storage-cancel">Cancel</button></div>
