@@ -1,0 +1,7 @@
+# After hours artwork
+
+Generated with built-in ImageGen for `public/images/after-hours.webp`. Decorative skyline only. Project captures remain original.
+
+## Prompt
+
+Create an original cinematic, super wide, 2.3:1 landscape illustration, full bleed key visual for a premium developer website. A breathtakingly detailed Japanese cyberpunk pixel art panorama of a futuristic Chicago skyline at midnight, layered skyscrapers and rooftop antennas connected by suspended cables, an elevated curving rail glowing with orange neon light trails spiraling into the distance, hazy indigo violet sky with a few tiny stars. Focus on a giant perfectly round luminous hot coral pink sun with thin horizontal scanline gaps behind the silhouetted skyscrapers centered at 72% across, 40% down. Towering brutalist tech skyscraper at right with glowing turquoise strips of windows, tiny saturated pink and cyan light pixels, distant pink horizontal wisps of clouds, gorgeous atmospheric perspective and deep shadows. A tiny black cat sitting with its back to us on the edge of the dark rooftop on right, taking in the view. Deliberate authentic hand-drawn retro 16-bit pixel clusters, dithered shading, crisp visible pixels, intricate 1990s console game background, moody and stunning graphic composition. LEFT THIRD very dark empty inky blue sky and barely visible rooftops, all visual focus on right 65 percent. No UI, no words, no letters, no branding, no typography, no billboards with text, no watermark, no people, no borders or mockups.

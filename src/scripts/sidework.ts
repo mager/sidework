@@ -1,4 +1,4 @@
-import { STORAGE_KEY, safeUrl, cleanProject, readState, mergeProjects, filterContributions, githubContribution } from './sidework-state.mjs';
+import { STORAGE_KEY, safeUrl, cleanProject, projectKey, readState, mergeProjects, filterContributions, githubContribution } from './sidework-state.mjs';
 import { withLatestContributionDrafts } from './contribution-drafts.mjs';
 
 import { MAX_FEATURED, STAGES, showcaseProjects, saveProjectDraft, toggleFeatured, moveFeatured, exportShowcase } from './project-drafts.mjs';
@@ -10,7 +10,7 @@ import { setupAgentConnections } from './agent-connections';
 
 import { PROJECT_CATEGORIES, SOFTWARE_TYPES, projectMatches } from './project-metadata.mjs';
 
-type Project = { id: string; name: string; description: string; stack: string; url: string; source?: string; local?: boolean; tagline?: string; whyBuilt?: string; learned?: string; image?: string; imageAlt?: string; stage?: string; category?: string; softwareType?: string; audience?: string; features?: string[]; };
+type Project = { workType?: string; clientName?: string; nextStep?: string; dueDate?: string; id: string; name: string; description: string; stack: string; url: string; source?: string; local?: boolean; tagline?: string; whyBuilt?: string; learned?: string; image?: string; imageAlt?: string; stage?: string; category?: string; softwareType?: string; audience?: string; features?: string[]; };
 type Contribution = { id: string; title: string; repository: string; number: number; url: string; status: string; date: string; checkedAt: string; };
 type Opportunity = { id: string; name: string; title: string; next: string; url: string; skill: string; };
 async function startWorkbench() {
@@ -58,7 +58,7 @@ let pendingProfileDraft: ReturnType<typeof parseProfileDraft> | null = null;
 const allProjects = () => mergeProjects(catalog, [...state.projects, ...(state.includeExamples ? importedProjects : [])]) as Project[];
 const views = ['overview', 'projects', 'showcase', 'editor', 'review', 'agents', 'contributions', 'discover', 'plan', 'connections'];
 function showView(id: string, focus = false) {
-  let view = views.includes(id) ? id : 'overview';
+  let view = views.includes(id) ? id : 'projects';
   if (view === 'editor' && !editorActive) view = 'projects';
   if (view === 'review' && !pendingProfileDraft) view = 'showcase';
   if (view !== 'editor' && editorActive) {
@@ -89,37 +89,66 @@ document.addEventListener('click', event => {
 window.addEventListener('hashchange', () => location.hash.startsWith('#review=') ? loadReviewLink(location.hash.slice(8)) : showView(location.hash.slice(1)));
 window.addEventListener('popstate', () => showView(location.hash.slice(1)));
 
+let workType = 'all';
+const stageFilter = $<HTMLSelectElement>('#project-stage');
+const workTypes = document.querySelectorAll<HTMLButtonElement>('[data-work-type]');
 function renderProjects() {
   const query = $('#project-search') as HTMLInputElement;
   const all = allProjects();
   const featured = showcaseProjects(state,all,defaultShowcase).map((item: Project) => item.id);
-  const filtered = all.filter(project => projectMatches(project, query.value));
+  for (const button of workTypes) button.setAttribute('aria-pressed', String(button.dataset.workType === workType));
+  const filtered = all.filter(project =>
+    (workType === 'all' || (project.workType || 'personal') === workType) &&
+    (!stageFilter?.value || project.stage === stageFilter.value) && projectMatches(project, query.value));
   const list = $('#project-list'); list.replaceChildren();
   $('#project-count').textContent = `${filtered.length} of ${all.length} projects`;
   $('#project-empty').hidden = filtered.length !== 0;
-  $('#project-empty').textContent = all.length ? 'No projects match. Try another search.' : 'No projects yet. Import from GitHub or add your first project.';
+  $('#project-empty').textContent = all.length ? 'No matching projects. Change the search or filters.' : 'No projects yet. Import from GitHub or add your first project.';
   const summary = document.getElementById('workspace-summary');
   if (summary) summary.textContent = all.length ? `${all.length} ${all.length === 1 ? 'project' : 'projects'} ${workspace.account?'in your account':'in this browser'}. Open My projects to edit and feature your work.` : 'Your workspace is empty. Bring a project from GitHub or add one yourself.';
   for (const project of filtered) {
     const row = make('article', 'sw-project-row');
     const monogram = make('span', 'sw-project-monogram', project.name.slice(0, 1));
     monogram.setAttribute('aria-hidden', 'true');
-    const copy = make('div'); const heading = make('h3'); heading.append(link(project.name, project.url));
-    copy.append(heading, make('p', '', project.description), make('small', '', project.stack || 'Personal project'));
+    const client = project.workType === 'client';
+    row.dataset.kind = client ? 'client' : 'personal';
+    const copy = make('div');
+    const heading = make('h3');
+    heading.append(project.url ? link(project.name, project.url) : project.name);
+    const type = client ? ['Client', project.clientName].filter(Boolean).join(' · ') : 'Personal';
+    const stage = STAGES[project.stage as keyof typeof STAGES];
+    copy.append(make('small', 'sw-project-kind', [type, stage].filter(Boolean).join('  /  ')), heading);
+    if (project.description) copy.append(make('p', '', project.description));
+    if (project.stack) copy.append(make('small', '', project.stack));
+    if (project.nextStep) copy.append(make('p', 'sw-next-step', `Next · ${project.nextStep}`));
+    if (project.dueDate) {
+      const date = new Date(project.dueDate + 'T00:00:00Z');
+      const formatted = date.toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+      const due = make('time', 'sw-due', `Due ${formatted}`);
+      due.setAttribute('datetime', project.dueDate);
+      copy.append(due);
+    }
     const actions = make('div', 'sw-row-actions');
-    const edit = make('button','sw-button','Edit story') as HTMLButtonElement; edit.type='button'; edit.dataset.editProject=project.id; edit.setAttribute('aria-label',`Edit ${project.name}`);
+    const edit = make('button','sw-button','Edit project') as HTMLButtonElement; edit.type='button'; edit.dataset.editProject=project.id; edit.setAttribute('aria-label',`Edit ${project.name}`);
     const feature = make('button','sw-button sw-feature-toggle',featured.includes(project.id) ? 'Featured' : 'Feature') as HTMLButtonElement; feature.type='button'; feature.dataset.featureProject=project.id; feature.setAttribute('aria-pressed',String(featured.includes(project.id))); feature.setAttribute('aria-label',`${featured.includes(project.id) ? 'Unfeature' : 'Feature'} ${project.name}`);
-    actions.append(edit,feature,link('Open project', project.url, 'sw-button'));
+    actions.append(edit);
+    if (!client) actions.append(feature);
+    if (project.url) actions.append(link('Open project', project.url, 'sw-button'));
     if (project.source && project.source !== project.url) actions.append(link('View source', project.source, 'sw-button'));
     if (project.local) {
       const remove = make('button', 'sw-button', workspace.account ? 'Remove project' : seed.projects.some(item => item.id === project.id) ? 'Discard local changes' : 'Remove local project') as HTMLButtonElement;
       remove.type = 'button'; remove.dataset.removeProject = project.id; actions.append(remove);
-      copy.append(make('small', '', 'Private draft · Not published'));
+
     }
     row.append(monogram, copy, actions); list.append(row);
   }
   renderShowcase();
 }
+for (const button of workTypes) button.addEventListener('click', () => {
+  workType = button.dataset.workType!;
+  renderProjects();
+});
+stageFilter?.addEventListener('change', renderProjects);
 $('#project-search').addEventListener('input', renderProjects);
 $('#project-list').addEventListener('click', async event => {
   const button = (event.target as Element).closest<HTMLButtonElement>('[data-remove-project]');
@@ -225,7 +254,14 @@ const draftValues = () => {
   return {...values, features: String(values.features || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean)};
 };
 function editorDirty() { return editorActive && JSON.stringify(draftValues()) !== editorBaseline; }
+const typeField = $<HTMLSelectElement>('#draft-type');
+function syncClientFields() {
+  const client = typeField.value === 'client';
+  $('#client-fields').hidden = !client;
+  $<HTMLInputElement>('#draft-client').disabled = !client;
+}
 function updateEditorPreview() {
+  syncClientFields();
   const values = draftValues();
   const preview = projectPreview(values);
   const oldFrame = $('#project-preview').querySelector('.sw-story-image');
@@ -233,15 +269,18 @@ function updateEditorPreview() {
   const oldImage = oldFrame?.querySelector('img'), nextImage = nextFrame?.querySelector('img');
   if (oldImage && nextImage && oldImage.src === nextImage.src) { oldImage.alt=nextImage.alt; nextFrame!.replaceWith(oldFrame!); }
   $('#project-preview').replaceChildren(preview);
-  $('#draft-save-note').textContent = editorDirty() ? 'Unsaved changes · Save keeps them in this browser.' : 'Saved only in this browser. Your public profile stays unchanged.';
+  $('#draft-save-note').textContent = editorDirty() ? `Unsaved changes · Save privately ${savedWhere}.` : `Private project · Saves ${savedWhere}.`;
 }
 function openEditor(project?: Project) {
   if (editorDirty() && !window.confirm('Discard the unsaved changes to this project?')) return;
   form.reset();
   for (const control of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input,textarea,select')) control.value=control.name === 'features' ? (project?.features || []).join('\n') : String((project as any)?.[control.name] || '');
+  typeField.value = project ? project.workType || 'personal' : workType === 'client' ? 'client' : 'personal';
+  syncClientFields();
+  for (const disclosure of form.querySelectorAll('details')) disclosure.open = false;
   editingId = project?.id || `local-${crypto.randomUUID()}`;
   editorActive = true; editorBaseline = JSON.stringify(draftValues());
-  $('#editor-title').textContent = project ? `The story behind ${project.name}.` : 'Tell the story.';
+  $('#editor-title').textContent = project ? `Edit ${project.name}` : 'New project';
   $('#draft-error').hidden=true;
   updateEditorPreview();
   history.pushState(null,'','#editor'); showView('editor',true);
@@ -260,14 +299,17 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   const values=draftValues();
   const fail=(text:string)=>{ $('#draft-error').textContent=text;$('#draft-error').hidden=false;$('#draft-error').scrollIntoView({block:'nearest'}); };
-  if ((values.source && !safeUrl(values.source)) || !safeUrl(values.url)) {fail('Use a complete HTTP or HTTPS link without a username or password.');return;}
+  if ((values.source && !safeUrl(values.source)) || (values.url && !safeUrl(values.url))) {fail('Use a complete HTTP or HTTPS link without a username or password.');return;}
   if (values.image && !safeUrl(values.image).startsWith('https://')) {fail('Use a public HTTPS image link for the screenshot.');return;}
   try {
     const next=saveProjectDraft(state,{...values,id:editingId},catalog);
     if(!await persistDraftState(next)){fail($('#feedback').textContent || 'Your draft could not be saved. Your changes are still here.');return;}
     editorBaseline=JSON.stringify(draftValues()); editorActive=false;
+    if (workType !== 'all') workType = typeField.value;
+    if (stageFilter && stageFilter.value !== values.stage) stageFilter.value = '';
+    $<HTMLInputElement>('#project-search').value = '';
     renderProjects(); history.pushState(null,'','#projects');showView('projects',true);
-    notify(`Project story saved ${savedWhere}. Your public profile is unchanged.`);
+    notify(`Project saved ${savedWhere}. Your public profile is unchanged.`);
   }catch(error){fail(error instanceof Error ? error.message : 'Could not save this draft. Try again.');}
 });
 document.addEventListener('click',async event=>{
@@ -328,8 +370,7 @@ function openDraftReview(value: unknown) {
   const list = $('#draft-review-projects');list.replaceChildren();
   draft.projects.forEach((project: Project, index: number) => {
     const section=make('section','sw-showcase-project');
-    const key=(item:Project)=>(item.source || item.url).replace(/\/$/,'').toLowerCase();
-    const existing=allProjects().some(item=>item.id===project.id || key(item)===key(project));
+    const existing=allProjects().some(item=>item.id===project.id || projectKey(item)===projectKey(project));
     section.append(make('p','sw-review-change',`${index+1} / ${draft.projects.length} · ${existing ? 'Replaces the local story' : 'Adds a local project'}`),projectPreview(project));list.append(section);
   });
   $('#review-count').textContent=`${draft.handle} · ${draft.projects.length} ${draft.projects.length===1 ? 'project' : 'projects'} · Not saved yet`;

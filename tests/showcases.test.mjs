@@ -99,3 +99,15 @@ test('favorites and publication require the signed-in account and same-origin mu
   const [listing] = await store.explore();
   assert.equal((await store.publicBySlug(listing.slug)).favorites.length, 1);
 });
+
+test('client projects cannot be previewed or published, even by a direct request', async () => {
+  const { store, documents } = fixture();
+  const action = { projectId: project.id, handle: '@builder', draftRevision: 2, favoritesRevision: 0, revision: 0, listed: false };
+  const original = await store.publish(account, action);
+  const client = { ...project, workType: 'client', clientName: 'Private studio', nextStep: 'Check invoice', dueDate: '2027-03-21' };
+  documents.get('sidework_drafts/123').drafts.projects = [client];
+  assert.equal(buildShowcasePreview({ projects: [client], favorites: [] }, project.id), null);
+  assert.deepEqual((await store.read(account)).projects, []);
+  await assert.rejects(store.publish(account, { ...action, revision: 1 }), { status: 400 });
+  assert.doesNotMatch(JSON.stringify(await store.publicBySlug(original.slug)), /Private studio|invoice|2027-03/);
+});

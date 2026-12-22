@@ -148,3 +148,29 @@
  .project-other { gap:12px 24px; }
 }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation:none !important; } }
+
+.studio-header { border-bottom:1px solid var(--sw-border); }
+.studio-header > nav [aria-current],.studio-account-actions .account-join { color:var(--sw-accent); }
+.studio-main > :is(.studio-maker,.studio-discovery) {
+  color-scheme:dark; color:#fff; margin-inline:calc(-1 * var(--studio-gutter));
+  padding:clamp(42px,5vw,82px) var(--studio-gutter);
+  background:linear-gradient(90deg,#080923 2%,#080923df 34%,#08092333 78%,#08092394),url(/images/after-hours.webp) center 49% / cover;
+}
+.studio-maker .studio-identity :is(h1,p),.studio-discovery p { color:#f6f6ff; }
+.studio-maker .studio-identity h1 { color:var(--sw-accent); }
+.studio-maker .studio-avatar img { width:76px; height:76px; border-radius:8px; }
+.studio-maker-actions > a,.studio-discovery .discovery-actions a:not(.sw-primary) { padding-inline:12px; border-radius:4px; background:#101425ee; color:#fff; }
+.studio-work-filters { margin:16px 0 0; border-bottom:1px solid var(--sw-border); gap:28px; }
+.studio-work-filters a { min-height:52px; border-bottom:2px solid transparent; }
+.studio-work-filters a[aria-current] { color:var(--sw-accent); border-color:currentColor; text-decoration:none; }
+.studio-work-item { border-bottom:1px solid var(--sw-border); scroll-margin-top:130px; }
+.studio-work-link > svg,.project-author,.project-back svg { color:var(--sw-accent); }
+.studio-work-item[id^=contribution] .studio-work-link > svg { color:var(--sw-warm); }
+.studio-work-copy p { color:var(--sw-muted); }
+.studio-work-copy h2 { font-size:1.15rem; }
+@media(max-width:760px) {
+  .studio-main > :is(.studio-maker,.studio-discovery) { background-position:76% 50%; padding-block:32px; }
+  .studio-maker .studio-avatar img { width:44px; height:44px; }
+  .studio-maker-actions > a { justify-content:center; }
+  .studio-work-filters { gap:20px; margin-top:8px; }
+}

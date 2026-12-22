@@ -18,7 +18,7 @@ async function editor(fresh = false, options = {}) {
   const seed={projects:[{id:'homeport',name:'Homeport',description:'A workspace.',url:'https://homeport.example'}],contributions:[],opportunities:[]};
   const ids=['feedback','project-list','project-count','project-empty','contribution-list','contribution-empty','more-contributions','recent-list','saved-count','submitted-count','week-hint','plan-empty','plan-list','week-slots','featured-count','showcase-empty','showcase-projects','export-showcase','copy-profile','export-work','refresh-github'];
   const panels=['projects','showcase','overview','contributions','discover','plan','connections'].map(id=>`<section class="sw-panel" id="${id}"><h2>${id}</h2></section>`).join('');
-  const dom=new JSDOM(`<div id="sidework"><nav class="sw-rail"><a href="#projects" data-view="projects">Projects</a></nav><main id="main-content">${panels}${composer}${ids.map(id=>`<div id="${id}"></div>`).join('')}<button id="add-project">Add</button><input id="project-search"><input id="contribution-search"><select id="contribution-status"><option value="all">All</option></select><script type="application/json" id="sidework-seed">${JSON.stringify(seed)}</script></main></div>`,{url:'https://sidework.example/workbench/#projects',runScripts:'outside-only'});
+  const dom=new JSDOM(`<div id="sidework"><nav class="sw-rail"><a href="#projects" data-view="projects">Projects</a></nav><main id="main-content">${panels}${composer}${ids.map(id=>`<div id="${id}"></div>`).join('')}<button id="add-project">Add</button><button data-work-type="personal"></button><button data-work-type="client"></button><input id="project-search"><input id="contribution-search"><select id="contribution-status"><option value="all">All</option></select><script type="application/json" id="sidework-seed">${JSON.stringify(seed)}</script></main></div>`,{url:'https://sidework.example/workbench/#projects',runScripts:'outside-only'});
   if(options.identity)dom.window.document.head.innerHTML=`<meta name="sidework-account" content="${options.identity.githubId}"><meta name="sidework-handle" content="${options.identity.handle}">`;
   dom.window.HTMLElement.prototype.scrollIntoView=()=>{};
   for(const id of ['project-list','project-count','project-empty'])dom.window.document.querySelector('#projects').append(dom.window.document.getElementById(id));
@@ -139,4 +139,26 @@ test('a stale account save keeps the project form and offers all pending work fo
  assert.equal(doc.querySelector('#editor').hidden,false);assert.equal(doc.querySelector('[name=description]').value,'Do not lose my changes.');
  assert.match(doc.querySelector('#draft-error').textContent,/changed elsewhere/);assert.equal(dom.workspace.recovery().drafts.projects[0].description,'Do not lose my changes.');
  assert.equal(record.drafts.projects[0].description,'Original text');dom.window.close();
+});
+
+test('client editor saves a linkless project, filters by type, searches client names and restores planning fields', async () => {
+  const dom = await editor(true), doc = dom.window.document;
+  doc.querySelector('#add-project').click();
+  fill(dom,'name','Dashboard'); fill(dom,'workType','client'); fill(dom,'clientName','North <b>studio</b>');
+  fill(dom,'stage','building'); fill(dom,'nextStep','Send review'); fill(dom,'dueDate','2027-03-12');
+  await submit(dom);
+  const list = doc.querySelector('#project-list');
+  assert.match(list.textContent,/North <b>studio<\/b>/);
+  assert.match(list.textContent,/Send review/);
+  assert.equal(list.querySelector('b, [data-feature-project], a'), null);
+  doc.querySelector('[data-work-type="personal"]').click();
+  assert.equal(list.children.length,0);
+  doc.querySelector('[data-work-type="client"]').click();
+  const search = doc.querySelector('#project-search');
+  search.value = 'north'; search.dispatchEvent(new dom.window.Event('input'));
+  list.querySelector('[data-edit-project]').click();
+  assert.equal(doc.querySelector('[name=dueDate]').value,'2027-03-12');
+  assert.equal(doc.querySelector('[name=clientName]').value,'North <b>studio</b>');
+  assert.equal(doc.querySelector('[name=stage]').value,'building');
+  dom.window.close();
 });

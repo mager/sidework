@@ -10,10 +10,29 @@ export function safeUrl(value) {
     return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
   } catch { return ''; }
 }
+// Projects in planning may have no link. Their stable ID is the only match.
+export function projectKey(project) {
+  const link = project.source || project.url;
+  return link ? link.replace(/\/$/, '').toLowerCase() : `id:${project.id}`;
+}
+export function validateTracking(value) {
+  if (value.workType !== undefined && !['personal', 'client'].includes(value.workType)) throw new Error('Choose Personal or Client.');
+  if (value.clientName && value.workType !== 'client') throw new Error('Client names belong to client projects only.');
+  if (value.dueDate) {
+    const day = new Date(value.dueDate + 'T00:00:00Z');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value.dueDate) || !Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== value.dueDate) throw new Error('Choose a valid due date.');
+  }
+}
 export function cleanProject(value) {
-  if (!value || typeof value !== 'object' || !safeUrl(value.url) || typeof value.name !== 'string' || !value.name.trim()) return null;
+  if (!value || typeof value !== 'object' || (value.url !== '' && !safeUrl(value.url)) || typeof value.name !== 'string' || !value.name.trim()) return null;
   const text = (field, max) => typeof value[field] === 'string' ? value[field].slice(0, max).trim() : '';
-  return { ...cleanMetadata(value), id: text('id', 100), name: text('name', 60), description: text('description', 280), stack: text('stack', 80), url: safeUrl(value.url), source: safeUrl(value.source), tagline: text('tagline', 120), whyBuilt: text('whyBuilt', 1200), learned: text('learned', 1200), image: safeUrl(value.image).startsWith('https://') ? safeUrl(value.image) : '', imageAlt: text('imageAlt', 180), stage: ['exploring','building','shipped','paused'].includes(value.stage) ? value.stage : '', local: value.local === true };
+  try { validateTracking(value); } catch { return null; }
+  // Keep pre-existing drafts compact within the account byte limit.
+  return {
+    ...(value.workType === 'client' && { workType: 'client', clientName: text('clientName', 80) }),
+    ...(value.nextStep && { nextStep: text('nextStep', 180) }),
+    ...(value.dueDate && { dueDate: text('dueDate', 10) }),
+    ...cleanMetadata(value), id: text('id', 100), name: text('name', 60), description: text('description', 280), stack: text('stack', 80), url: safeUrl(value.url), source: safeUrl(value.source), tagline: text('tagline', 120), whyBuilt: text('whyBuilt', 1200), learned: text('learned', 1200), image: safeUrl(value.image).startsWith('https://') ? safeUrl(value.image) : '', imageAlt: text('imageAlt', 180), stage: ['exploring','building','shipped','paused'].includes(value.stage) ? value.stage : '', local: value.local === true };
 }
 export function readState(raw, opportunityIds) {
   const empty = { projects: [], plan: {}, weekStartedAt: null, showcase: null, includeExamples: false, contributionDrafts: [] };
@@ -35,7 +54,7 @@ export function mergeProjects(seed, added) {
   const seen = new Set();
   const ids = new Set();
   return [...added, ...seed].filter(project => {
-    const key = (project.source || project.url).replace(/\/$/, '').toLowerCase();
+    const key = projectKey(project);
     if (seen.has(key) || (project.id && ids.has(project.id))) return false;
     seen.add(key);
     if (project.id) ids.add(project.id);

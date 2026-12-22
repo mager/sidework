@@ -1,4 +1,4 @@
-import { cleanProject, safeUrl, mergeProjects, readState } from './sidework-state.mjs';
+import { cleanProject, safeUrl, mergeProjects, readState, projectKey } from './sidework-state.mjs';
 export const repositorySources = { repositories: 'Repositories', stars: 'Stars', forks: 'Forks' };
 export const repositorySource = value => Object.hasOwn(repositorySources, value) ? value : 'repositories';
 
@@ -61,7 +61,7 @@ export async function fetchRepositories(handle, { source = 'repositories', fetch
   }
   return [...repos.values()];
 }
-export const projectKey = project => (project.source || project.url).replace(/\/$/,'').toLowerCase();
+export { projectKey };
 export function importedProjects(projects) {
   const sources = new Set(projects.map(projectKey));
   const ids = new Set(projects.map(project => project.id).filter(Boolean));

@@ -1,9 +1,8 @@
 import { validateAccountDrafts } from './account-draft-data.mjs';
-import { cleanProject } from './sidework-state.mjs';
+import { cleanProject, projectKey } from './sidework-state.mjs';
 import { withLatestContributionDrafts } from './contribution-drafts.mjs';
 
 const emptyDrafts = () => ({ projects: [], showcase: [], contributionDrafts: [] });
-const projectKey = project => (project.source || project.url).replace(/\/$/, '').toLowerCase();
 
 function combineDrafts(saved, incoming) {
   const projects = [...saved.projects], mapped = new Map();
@@ -18,7 +17,8 @@ function combineDrafts(saved, incoming) {
     const index = contributionDrafts.findIndex(item => item.id === story.id);
     if (index < 0) contributionDrafts.push(story);
   }
-  const importedOrder = incoming.showcase.map(id => mapped.get(id));
+  const clientIds = new Set(projects.filter(project => project.workType === 'client').map(project => project.id));
+  const importedOrder = incoming.showcase.map(id => mapped.get(id)).filter(id => !clientIds.has(id));
   const order = [...saved.showcase, ...importedOrder];
   return validateAccountDrafts({ projects, contributionDrafts, showcase: [...new Set(order)].filter(Boolean).slice(0, 6) });
 }
@@ -100,7 +100,7 @@ export function createDraftWorkspace({ identity = null, storage, key, fetcher = 
         const project = seed.find(item => item.id === id);
         if (project) projects.push(cleanProject(project));
       }
-      const incoming = validateAccountDrafts({ projects, showcase: order.filter(id=>projects.some(project=>project.id===id)), contributionDrafts: value.contributionDrafts || [] });
+      const incoming = validateAccountDrafts({ projects, showcase: order.filter(id=>projects.some(project=>project.id===id && project.workType !== 'client')), contributionDrafts: value.contributionDrafts || [] });
       if(!incoming.projects.length && !incoming.contributionDrafts.length)throw new Error('No browser drafts to import.');
       return combineDrafts(record?.drafts || emptyDrafts(), incoming);
     },

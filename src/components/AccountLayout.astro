@@ -1,4 +1,5 @@
 ---
+import Wordmark from './Wordmark.astro';
 import AccountLink from './AccountLink.astro';
 import BaseHead from './BaseHead.astro';
 import Icon from './SideworkIcon.astro';
@@ -8,9 +9,17 @@ import '../styles/entry.css';
 import '../styles/account.css';
 const {title, showcase = false} = Astro.props;
 ---
-<!doctype html><html lang="en"><head><BaseHead title={`${title} · Sidework`} description="The official personal software gallery of the internet. Browse the work. Meet the makers."/><meta name="robots" content="noindex,nofollow"/></head><body class="entry-page">
+<!doctype html><html lang="en"><head><BaseHead title={`${title} · Sidework`} description="Track personal software and client projects privately. Share the personal work you choose."/><meta name="robots" content="noindex,nofollow"/></head><body class:list={["entry-page",{"landing":showcase}]}>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="entry-header"><a href="/mager/" class="entry-brand"><Icon name="branch" size={27}/>sidework.</a><a class="entry-header-context" href="/mager/">Browse the gallery <Icon name="arrow" size={16}/></a>{Astro.locals.account && <AccountLink/>}</header>
+<header class="entry-header">
+  <Wordmark href="/signup/"/>
+  <nav aria-label="Main navigation">
+    <a href="/mager/">Gallery</a>
+    <a href="/signup/?view=about">About</a>
+    <a class="entry-repo" href="https://github.com/mager/sidework">GitHub <Icon name="external" size={15}/></a>
+    {Astro.locals.account && <AccountLink/>}
+  </nav>
+</header>
 <main id="main" class:list={["account-main", {"account-showcase":showcase}]}><slot /></main>
 {showcase ? <PluginFooter /> : <footer class="entry-footer"><span>Built with Astra</span><a href="https://github.com/mager/sidework">Source on GitHub <Icon name="external" size={14}/></a></footer>}
 </body></html>

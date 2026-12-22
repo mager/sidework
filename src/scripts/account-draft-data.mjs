@@ -1,4 +1,4 @@
-import { cleanProject, safeUrl } from './sidework-state.mjs';
+import { cleanProject, safeUrl, projectKey, validateTracking } from './sidework-state.mjs';
 import { cleanContributionDraft } from './contribution-drafts.mjs';
 import { validateMetadata } from './project-metadata.mjs';
 
@@ -22,13 +22,13 @@ function checkBytes(value) {
   try { serialized = JSON.stringify(value); } catch { invalid('Invalid draft data.'); }
   if (new TextEncoder().encode(serialized).byteLength > MAX_ACCOUNT_DRAFT_BYTES) throw new AccountDraftError('Account drafts exceed 700 KB. Remove content before saving.', 413);
 }
-const projectText = { id: 100, name: 60, description: 280, stack: 80, tagline: 120, whyBuilt: 1200, learned: 1200, imageAlt: 180, audience: 180 };
-const projectFields = [...Object.keys(projectText), 'url', 'source', 'image', 'category', 'softwareType', 'features', 'stage', 'local'];
+const projectText = { clientName: 80, nextStep: 180, dueDate: 10, id: 100, name: 60, description: 280, stack: 80, tagline: 120, whyBuilt: 1200, learned: 1200, imageAlt: 180, audience: 180 };
+const projectFields = [...Object.keys(projectText), 'workType', 'url', 'source', 'image', 'category', 'softwareType', 'features', 'stage', 'local'];
 function validateProject(value) {
   fields(value, projectFields, 'project');
   textFields(value, projectText, ['id', 'name']);
   for (const key of ['url', 'source', 'image']) {
-    if (key !== 'url' && (value[key] === undefined || value[key] === '')) continue;
+    if (value[key] === '' || (key !== 'url' && value[key] === undefined)) continue;
     const url = safeUrl(value[key]);
     if (!url || url.length > 2048 || (key === 'image' && !url.startsWith('https://'))) invalid(`Use a valid ${key} URL of up to 2048 characters without credentials.`);
   }
@@ -37,7 +37,7 @@ function validateProject(value) {
   for (const key of ['category', 'softwareType']) {
     if (value[key] !== undefined && typeof value[key] !== 'string') invalid(`Invalid project ${key}.`);
   }
-  try { validateMetadata(value); } catch (error) { invalid(error.message); }
+  try { validateTracking(value); validateMetadata(value); } catch (error) { invalid(error.message); }
   if (value.features && new Set(value.features.map(item => item.trim())).size !== value.features.length) invalid('Each project feature must appear once.');
   const project = cleanProject(value);
   if (!project) invalid('Add a project name and a valid project URL.');
@@ -62,10 +62,10 @@ export function validateAccountDrafts(value) {
   checkBytes(value);
   const projects = value.projects.map(validateProject);
   unique(projects.map(project => project.id), 'project ID');
-  unique(projects.map(project => (project.source || project.url).replace(/\/$/, '').toLowerCase()), 'project source');
-  const ids = new Set(projects.map(project => project.id));
+  unique(projects.map(projectKey), 'project source');
+  const ids = new Set(projects.filter(project => project.workType !== 'client').map(project => project.id));
   const showcase = value.showcase.map(id => {
-    if (typeof id !== 'string' || !id || id.length > 100 || !ids.has(id)) invalid('Featured projects must refer to saved project IDs.');
+    if (typeof id !== 'string' || !id || id.length > 100 || !ids.has(id)) invalid('Featured projects must refer to saved personal project IDs.');
     return id;
   });
   unique(showcase, 'featured project');

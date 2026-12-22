@@ -27,6 +27,6 @@ export function validateMetadata(value) {
 }
 export function projectMatches(project, query = '', category = '') {
   const metadata = cleanMetadata(project);
-  const text = [project.name, project.tagline, project.description, project.stack, PROJECT_CATEGORIES[metadata.category], SOFTWARE_TYPES[metadata.softwareType], metadata.audience, ...metadata.features].join(' ').toLowerCase();
+  const text = [project.name, project.clientName, project.nextStep, project.tagline, project.description, project.stack, PROJECT_CATEGORIES[metadata.category], SOFTWARE_TYPES[metadata.softwareType], metadata.audience, ...metadata.features].join(' ').toLowerCase();
   return (!category || metadata.category === category) && text.includes(query.trim().toLowerCase());
 }

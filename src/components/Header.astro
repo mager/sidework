@@ -1,5 +1,6 @@
 ---
+import Wordmark from './Wordmark.astro';
 import AccountLink from './AccountLink.astro';
 interface Props { homepage?: boolean; themeToggle?: boolean; }
 ---
-<header class="sw-global-header"><a href="/mager/">The personal software gallery.</a><nav aria-label="Site navigation"><a href="/">Explore</a><a href="/friends/">Friends</a><a href="/workbench/">Workbench</a><a href="https://github.com/mager/sidework">GitHub</a><AccountLink/></nav></header>
+<header class="sw-global-header"><Wordmark/><nav aria-label="Site navigation"><a href="/">Explore</a><a href="/friends/">Friends</a><a href="/workbench/">Workbench</a><a href="https://github.com/mager/sidework">GitHub</a><AccountLink/></nav></header>

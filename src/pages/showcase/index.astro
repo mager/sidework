@@ -39,7 +39,7 @@ const error = new Map([
   <div class="showcase-manager">
     <header class="showcase-manager-heading">
       <h1>Your showcase</h1>
-      {model && <p>Choose one project and share the repos you recommend.</p>}
+      {model && <p>Choose one personal project and share the repos you recommend. Client projects stay private.</p>}
     </header>
     {saved && <p class="showcase-message" role="status">{saved}</p>}
     {error && <p class="showcase-message" role="alert">{error}</p>}
@@ -83,7 +83,7 @@ const error = new Map([
                 </div>
                 <button type="submit" class="sw-button sw-primary">Review showcase <Icon name="arrow" size={16}/></button>
               </form>
-              : <><p>Add a project in your workbench first.</p><a class="sw-button sw-primary" href="/workbench/#projects">Open My projects <Icon name="arrow" size={16}/></a></>}
+              : <><p>Add a personal project in your workbench first.</p><a class="sw-button sw-primary" href="/workbench/#projects">Open My projects <Icon name="arrow" size={16}/></a></>}
           </section>
 
           {projectId && <section class="showcase-section showcase-review" id="showcase-review" aria-labelledby="showcase-review-title">

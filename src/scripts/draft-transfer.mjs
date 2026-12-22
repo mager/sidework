@@ -1,4 +1,4 @@
-import { cleanProject } from './sidework-state.mjs';
+import { cleanProject, projectKey } from './sidework-state.mjs';
 import { saveProjectDraft } from './project-drafts.mjs';
 
 import { validateMetadata } from './project-metadata.mjs';
@@ -11,11 +11,12 @@ export function parseProfileDraft(value, identity = null) {
   const ids = new Set(), sources = new Set();
   const projects = value.projects.map(item => {
     if (!item || typeof item !== 'object') throw new Error('Each project must be an object.');
+    if (item.workType === 'client') throw new Error('Client projects cannot be featured.');
     validateMetadata(item);
     const project = cleanProject(item);
-    if (!project || !project.id || !project.description) throw new Error('Each project needs an ID, name, description, and valid project URL.');
+    if (!project || !project.id || !project.description) throw new Error('Each project needs an ID, name and description. Check any project links.');
     if ((item.source && !project.source) || (item.image && !project.image)) throw new Error('Use HTTP(S) source links and HTTPS screenshots without embedded credentials.');
-    const source = (project.source || project.url).replace(/\/$/, '').toLowerCase();
+    const source = projectKey(project);
     if (ids.has(project.id) || sources.has(source)) throw new Error('Each project must appear only once in the draft.');
     ids.add(project.id); sources.add(source);
     return { ...project, local: true };
@@ -28,10 +29,10 @@ export function mergeProfileDraft(state, draft, seed, identity = null) {
   let next = state;
   const order = [];
   for (const project of checked.projects) {
-    const key = value => (value.source || value.url).replace(/\/$/, '').toLowerCase();
-    const existing = [...next.projects, ...seed].find(item => item.id === project.id || key(item) === key(project));
+    const existing = [...next.projects, ...seed].find(item => item.id === project.id || projectKey(item) === projectKey(project));
+    if (existing?.workType === 'client') throw new Error('This profile draft matches a client project. Client projects stay private.');
     const id = existing?.id || project.id;
-    next = saveProjectDraft(next, { ...project, id }, seed);
+    next = saveProjectDraft(next, { ...project, id, nextStep: existing?.nextStep, dueDate: existing?.dueDate }, seed);
     if (order.includes(id)) throw new Error('Two draft entries match the same existing project.');
     order.push(id);
   }

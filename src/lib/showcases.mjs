@@ -48,7 +48,7 @@ export async function resolvePublicFavorite(id, fetcher = fetch) {
 
 export function buildShowcasePreview(workspace, projectId) {
   const project = workspace.projects.find(item => item.id === projectId);
-  if (!project) return null;
+  if (!project || project.workType === 'client') return null;
   return {
     handle: workspace.handle,
     project: {
@@ -101,7 +101,7 @@ export function showcaseStore(config, database = accountDatabase(config)) {
     const draft = storedDraftRecord(draftSnapshot);
     const saved = favoriteRecord(favoriteSnapshot);
     const { content, ...publication } = publicationRecord(publicationSnapshot);
-    return { handle: `@${githubHandle(current.login)}`, projects: draft.drafts.projects, draftRevision: draft.revision,
+    return { handle: `@${githubHandle(current.login)}`, projects: draft.drafts.projects.filter(project => project.workType !== 'client'), draftRevision: draft.revision,
       favorites: saved.favorites, favoritesRevision: saved.revision, publication };
   }
 

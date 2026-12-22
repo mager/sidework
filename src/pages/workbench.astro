@@ -15,8 +15,8 @@ import '../styles/agents.css';
 const records = contributions.slice(0, 36);
 const seed = { projects, contributions: records, opportunities };
 const navigation = [
-  { id: 'overview', label: 'Workbench', icon: 'grid' },
   { id: 'projects', label: 'My projects', icon: 'code' },
+  { id: 'overview', label: 'Overview', icon: 'grid' },
   { id: 'showcase', label: 'Profile draft', icon: 'profile' },
   { id: 'contributions', label: 'Contributions', icon: 'branch' },
   { id: 'discover', label: 'Discover', icon: 'compass' },
@@ -35,8 +35,8 @@ const navigation = [
     <Header homepage themeToggle />
     <DraftStorage /><div class="sw-shell" id="sidework" inert={!!Astro.locals.account}>
       <aside class="sw-rail" aria-label="Sidework navigation">
-        <a href="/" class="sw-brand"><span class="sw-brand-mark" aria-hidden="true"><Icon name="branch" /></span>sidework<span class="sw-preview">preview</span></a>
-        <nav aria-label="Workbench views">{navigation.map(item => <a href={`#${item.id}`} data-view={item.id} aria-current={item.id === 'overview' ? 'page' : undefined}><Icon name={item.icon} /><span>{item.label}</span>{item.id === 'plan' && <span class="sw-nav-count" id="saved-count">0</span>}</a>)}</nav>
+        <p class="sw-rail-label">Workspace</p>
+        <nav aria-label="Workbench views">{navigation.map(item => <a href={`#${item.id}`} data-view={item.id} aria-current={item.id === 'projects' ? 'page' : undefined}><Icon name={item.icon} /><span>{item.label}</span>{item.id === 'plan' && <span class="sw-nav-count" id="saved-count">0</span>}</a>)}</nav>
         <div class="sw-rail-goal">
           <p>Make room for<br /><strong>something useful.</strong></p>
           <span>Four projects. One week.</span>
@@ -47,10 +47,9 @@ const navigation = [
 
       <main id="main-content" class="sw-main">
         <header class="sw-page-heading">
-          <div><h1>Your workbench<span>.</span></h1><p>Personal software. Shared progress. Your next contribution.</p></div>
+          <div><h1>Your workbench<span>.</span></h1><p>Personal projects and client work, all in one place.</p></div>
           <a class="sw-button" href="/onboarding/">Import from GitHub <Icon name="plus" size={15}/></a><button class="sw-button sw-primary" id="add-project" type="button"><Icon name="plus" size={17} />Add a project</button>
         </header>
-        <div class="sw-source-line"><span class="sw-source-dot" aria-hidden="true"></span><span>@mager’s public snapshot · <time datetime="2026-11-04">Nov 4, 2026</time></span><a href="#connections" id="manage-github">View source data</a></div>
         <p class="sw-notice" id="feedback" role="status" aria-live="polite" hidden></p>
         <noscript><p class="sw-notice">All sections are shown below. Enable JavaScript to filter work, save a plan, or add a project.</p></noscript>
 
@@ -61,19 +60,28 @@ const navigation = [
           <div class="sw-section-heading"><h2 id="overview-title">Make room for your work.</h2></div>
           <p id="workspace-summary">Your workspace is empty. Bring a project from GitHub or add one yourself.</p>
           <div class="sw-start-actions"><a class="sw-button sw-primary" href="/onboarding/">Import from GitHub <Icon name="arrow" size={16}/></a><a class="sw-button" href="#projects" data-view="projects">My projects</a><a class="sw-button" href="/friends/">Find friends</a></div>
+        <div class="sw-source-line"><span class="sw-source-dot" aria-hidden="true"></span><span>@mager’s public snapshot · <time datetime="2026-11-04">Nov 4, 2026</time></span><a href="#connections" id="manage-github">View source data</a></div>
           <div class="sw-section-heading sw-space-above"><h2>From @mager’s public record</h2><a href="/mager/">View profile <Icon name="external" size={16}/></a></div>
           <div class="sw-recent-list" id="recent-list"></div>
         </section>
 
         <section class="sw-panel" id="projects" aria-labelledby="projects-title">
-          <div class="sw-section-heading"><div><h2 id="projects-title">My projects</h2><p>Edit the story. Choose what belongs in your profile draft.</p></div><span id="project-count" class="sw-count">0 projects</span></div>
-          <label class="sw-search"><Icon name="search" size={18} /><span class="sw-sr-only">Search projects</span><input id="project-search" type="search" placeholder="Find a project or technology…" /></label>
+          <div class="sw-section-heading"><div><h2 id="projects-title">My projects</h2><p>Track your work and plan what’s next.</p></div><span id="project-count" class="sw-count">0 projects</span></div>
+          <div class="sw-project-filters">
+            <div class="sw-work-types" role="group" aria-label="Project type">
+              <button type="button" data-work-type="all" aria-pressed="true">All</button>
+              <button type="button" data-work-type="personal" aria-pressed="false">Personal</button>
+              <button type="button" data-work-type="client" aria-pressed="false">Client</button>
+            </div>
+            <label class="sw-select-label"><span class="sw-sr-only">Project stage</span><select id="project-stage"><option value="">All stages</option><option value="exploring">Exploring</option><option value="building">Building</option><option value="shipped">Shipped</option><option value="paused">Paused</option></select></label>
+          </div>
+          <label class="sw-search"><Icon name="search" size={18} /><span class="sw-sr-only">Search projects</span><input id="project-search" type="search" placeholder="Search projects, clients or tools…" /></label>
           <div id="project-list" class="sw-project-list"></div>
           <p id="project-empty" class="sw-empty">No projects yet. Import from GitHub or add your first project.</p>
         </section>
 
         <section class="sw-panel sw-showcase" id="showcase" aria-labelledby="showcase-title">
-          <div class="sw-section-heading"><div><h2 id="showcase-title">Make it yours.</h2><p>Choose up to six projects. Put the work you love first.</p></div><a href="/mager/">View @mager’s public profile <Icon name="external" size={16}/></a></div>
+          <div class="sw-section-heading"><div><h2 id="showcase-title">Make it yours.</h2><p>Choose up to six personal projects. Put the work you love first.</p></div><a href="/mager/">View @mager’s public profile <Icon name="external" size={16}/></a></div>
           {Astro.locals.account && <a class="sw-button sw-primary" href="/showcase/">Publish one project <Icon name="arrow" size={16}/></a>}
           <div class="sw-showcase-toolbar"><p><strong id="featured-count">0 selected</strong><span>Private profile draft · {Astro.locals.account ? 'Saved to your account' : 'Saved in this browser'}</span></p><button type="button" id="export-showcase" class="sw-button"><Icon name="download" size={16}/>Export draft</button></div>
           <p class="sw-showcase-boundary">This private draft does not change the public @mager profile. Export keeps a copy of your selected projects and stories.</p>

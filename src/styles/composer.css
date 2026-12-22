@@ -58,3 +58,10 @@
 
 .sw-story-features { padding-inline-start: 1.25rem; line-height: 1.65; }
 .sw-story-features li + li { margin-block-start: .5rem; }
+#client-fields p,.sw-planning-note { font-size:.875rem; color:var(--sw-muted); margin-top:10px; }
+#client-fields p a { color:var(--sw-accent); text-decoration:underline; }
+.sw-preview-heading > span,.sw-story-details summary svg { color:var(--sw-accent); }
+.sw-story-poster { color:#fff; background:linear-gradient(0deg,#060825ed,transparent 80%),url(/images/after-hours.webp) 78% center/cover; }
+.sw-story-form :is(input,textarea,select):focus-visible { outline-offset:2px; }
+.sw-story-form .sw-form-grid > label { min-width:0; }
+.sw-story-form input[type=date] { appearance:none; }

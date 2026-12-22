@@ -1,8 +1,18 @@
-/* Sidework: a workbench built around artifacts, source evidence, and a small plan. */
-:root { color-scheme: dark; --sw-bg: #000000; --sw-surface: #0d0d0d; --sw-raised: #1c1c1c; --sw-text: #ffffff; --sw-muted: #a3a3a3; --sw-border: #333333; --sw-accent: #ffffff; --sw-accent-ink: #000000; --sw-warm: #d4d4d4; --sw-blue: #d4d4d4; --sw-brand-font: 'Anybody', 'Arial Narrow', sans-serif; --sw-display: 'Bricolage Grotesque', 'Segoe UI', sans-serif; --sw-mono: 'Martian Mono', monospace; --sw-font: 'Bricolage Grotesque', 'Segoe UI', sans-serif; --sw-radius: 4px; }
-:root[data-theme='light'] { color-scheme: light; --sw-bg: #ffffff; --sw-surface: #fafafa; --sw-raised: #f0f0f0; --sw-text: #000000; --sw-muted: #606060; --sw-border: #d4d4d4; --sw-accent: #000000; --sw-accent-ink: #fff; --sw-warm: #404040; --sw-blue: #404040; }
+/* Shared night and daylight colors. Theme choices still follow Settings. */
+:root {
+  color-scheme:dark;
+  --sw-brand-font: 'Anybody', 'Arial Narrow', sans-serif; --sw-display: 'Bricolage Grotesque', 'Segoe UI', sans-serif; --sw-mono: 'Martian Mono', monospace; --sw-font: 'Bricolage Grotesque', 'Segoe UI', sans-serif; --sw-radius: 4px;
+}
+:root[data-theme='light'] { color-scheme:light; }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) { color-scheme: light; --sw-bg: #ffffff; --sw-surface: #fafafa; --sw-raised: #f0f0f0; --sw-text: #000000; --sw-muted: #606060; --sw-border: #d4d4d4; --sw-accent: #000000; --sw-accent-ink: #fff; --sw-warm: #404040; --sw-blue: #404040; }
+  :root:not([data-theme='dark']) { color-scheme:light; }
+}
+:root {
+  --sw-bg:light-dark(#f6f7ff,#080a16); --sw-surface:light-dark(#fff,#101425);
+  --sw-raised:light-dark(#e1e7fc,#1b213a); --sw-text:light-dark(#10132d,#f6f6ff);
+  --sw-muted:light-dark(#505975,#adb6cf); --sw-border:light-dark(#c2cce4,#2e3651);
+  --sw-accent:light-dark(#006e78,#50f4ed); --sw-accent-ink:light-dark(#fff,#04141e);
+  --sw-warm:light-dark(#b41955,#ff6697); --sw-blue:light-dark(#4245ba,#96baff);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scrollbar-color: var(--sw-border) var(--sw-bg); }
@@ -333,3 +343,75 @@ img { display: block; max-width: 100%; }
 
 .sw-start-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }
 #workspace-summary { max-width:55ch; color:var(--sw-muted); }
+
+/* The skyline grounds the heading while workspace controls use the selected theme. */
+.sw-global-header { min-height:72px; font-size:.9rem; }
+.sw-global-header nav a[href="/workbench/"] { color:var(--sw-accent); }
+.sw-global-header nav { gap:clamp(16px,2.6vw,42px); }
+.sw-button { font-size:.875rem; font-weight:550; border-radius:4px; }
+.sw-primary { font-weight:650; }
+.sw-global-header .wordmark { display:inline-flex; }
+.sw-rail { gap:22px; }
+.sw-rail-label { font:500 .6875rem/1.6 var(--sw-mono); color:var(--sw-muted); text-transform:uppercase; letter-spacing:.11em; padding-left:12px; }
+.sw-rail nav a { font-size:.9rem; }
+.sw-rail nav a[aria-current] { box-shadow:inset 3px 0 var(--sw-accent); border-radius:0 4px 4px 0; }
+.sw-page-heading { padding:28px; margin-bottom:32px; gap:12px; background:linear-gradient(90deg,#070a22 0%,#070a22c9 39%,#0a09221a 80%),url(/images/after-hours.webp) right 52% / cover; color-scheme:dark; color:#fff; }
+.sw-page-heading > div { flex-basis:100%; }
+.sw-page-heading h1 { font-weight:650; font-size:clamp(2.3rem,3.7vw,4rem); letter-spacing:-.05em; }
+.sw-page-heading p { color:#d5ddf4; margin:8px 0 12px; font-size:1rem; max-width:32ch; line-height:1.45; }
+.sw-page-heading a { background:#151938ec; border-color:#576589; }
+.sw-page-heading a:hover { border-color:var(--sw-accent); }
+.sw-page-heading #add-project { order:1; }
+.sw-shell[data-view=editor] .sw-page-heading { display:none; }
+.sw-section-heading h2 { font-size:1.55rem; font-weight:610; }
+.sw-project-filters { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; margin:24px 0 14px; }
+.sw-work-types { display:flex; gap:4px; }
+.sw-work-types button { min-height:44px; padding:8px 16px; border:0; border-bottom:2px solid transparent; font-size:.95rem; color:var(--sw-muted); background:none; }
+.sw-work-types button:hover { color:var(--sw-text); }
+.sw-work-types button[aria-pressed=true] { color:var(--sw-accent); border-color:currentColor; background:var(--sw-surface); }
+.sw-project-row { --kind:var(--sw-accent); overflow-wrap:anywhere; }
+.sw-project-row[data-kind=client] { --kind:var(--sw-warm); }
+.sw-project-row .sw-project-monogram { color:var(--kind); background:color-mix(in srgb,var(--kind) 10%,var(--sw-bg)); border-radius:3px; }
+.sw-project-row .sw-project-kind { color:var(--kind); margin:0 0 6px; letter-spacing:.055em; text-transform:uppercase; }
+.sw-project-row h3 { font-size:1.4rem; font-weight:600; }
+.sw-project-row p { font-size:.95rem; margin-top:6px; }
+.sw-project-row .sw-next-step { color:var(--sw-text); margin-top:12px; }
+.sw-due { display:block; margin-top:8px; font:.75rem/1.6 var(--sw-mono); color:var(--sw-blue); }
+.sw-row-actions button:first-child { color:var(--sw-accent); }
+.sw-row-actions button[data-remove-project] { border-color:transparent; color:var(--sw-muted); }
+.sw-row-actions button[data-remove-project]:hover { color:var(--sw-warm); }
+@media(min-width:961px) {
+  .sw-shell[data-view=projects] { grid-template-columns:204px minmax(0,1fr); }
+  .sw-shell[data-view=projects] .sw-context { display:none; }
+  .sw-shell[data-view=projects] .sw-page-heading { background-size:cover,auto 175%; background-repeat:no-repeat; background-color:#070a22; background-position:center,right 44%; }
+  .sw-shell[data-view=projects] .sw-page-heading { background-image:linear-gradient(90deg,#070a22 0%,#070a22 28%,transparent 68%),url(/images/after-hours.webp); }
+  #projects { display:grid; grid-template-columns:1fr minmax(260px,36%); gap:16px; align-items:center; }
+  #projects > :is(.sw-section-heading,.sw-project-list,.sw-empty) { grid-column:1/-1; }
+  #projects .sw-project-filters { margin:0; justify-content:flex-start; }
+  #projects .sw-section-heading { margin:0; }
+  .sw-project-list { border-top:1px solid var(--sw-border); }
+}
+@media(max-width:960px) {
+  .sw-global-header nav { width:auto; }
+  .sw-global-header nav a[href^="https:"] { display:none; }
+}
+@media(max-width:700px) {
+  .sw-global-header { min-height:60px; flex-wrap:wrap; gap:0 10px; }
+  .sw-global-header nav { font-size:.8rem; gap:14px; }
+  .sw-global-header nav a[href="/workbench/"],.sw-rail-label { display:none; }
+  .sw-rail { padding-top:8px; }
+  .sw-rail nav { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; padding-bottom:6px; }
+  .sw-rail nav a { font-size:.8125rem; padding-inline:10px; }
+  .sw-rail nav a[aria-current] { box-shadow:inset 0 -2px var(--sw-accent); }
+  .sw-main { padding-top:20px; }
+  .sw-page-heading { padding:22px 18px; gap:10px; background-position:70% center; margin-bottom:24px; }
+  .sw-page-heading p { max-width:23ch; font-size:.875rem; }
+  .sw-page-heading .sw-button { font-size:.8125rem; padding:9px 10px; }
+  .sw-project-row .sw-row-actions { grid-column:1/-1; gap:6px; }
+  .sw-project-filters { gap:6px; margin-top:16px; }
+  .sw-work-types button { font-size:.875rem; padding-inline:10px; }
+  #project-stage { font-size:.875rem; padding-inline:8px; }
+  .sw-section-heading { flex-wrap:wrap; }
+  .sw-section-heading p { margin-top:6px; }
+  .sw-project-row h3 { font-size:1.2rem; }
+}
