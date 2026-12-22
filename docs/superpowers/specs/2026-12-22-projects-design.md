@@ -1,0 +1,7 @@
+# Personal and client projects
+
+Developers can track paid builds and experiments in one private My projects list. The selected approach adds All, Personal and Client filters, stage, search, an optional client label, a next step and a calendar due date. A separate workspace would split imports and navigation. Allowing client showcases would add disclosure risk. Client work stays private. This does not introduce billing, collaboration or client sign-in.
+
+Use the existing account draft store, explicit backups and legacy browser storage. Old and imported projects default to personal. Allow a project without a URL. Use stable IDs for these projects. An edit that changes a project to client removes it from featured order. Exclude client projects from profile transfers, public preview and publication, including server-side. Never copy planning fields into public content. Changing a draft leaves an already published snapshot alone and the editor must explain how to unpublish it.
+
+An original neon city at night, vivid cyan actions, warm pink highlights and bold type connect signup, gallery and Workbench. Preserve accessible controls, authentic project images, theme settings, and reduced motion. Leave illustration details, field placement and responsive sizing to implementation. Verify draft persistence, privacy, filtering, desktop and mobile layouts, tests, build and production after pushing main.
