@@ -1,0 +1,35 @@
+---
+import Icon from './SideworkIcon.astro';
+const { path } = Astro.props;
+---
+<button class="sw-button share-profile" type="button" data-profile-path={path} aria-label="Copy page link" title="Copy page link" hidden>
+  <Icon name="link" size={17}/><span>Copy link</span>
+</button>
+<p class="share-feedback" role="status" hidden></p>
+<style>
+  .share-feedback { position:fixed; inset:auto auto 24px 50%; transform:translateX(-50%); z-index:20; width:max-content; max-width:90vw; padding:12px 20px; border:1px solid var(--sw-border); background:var(--sw-surface); color:var(--sw-text); border-radius:6px; overflow-wrap:anywhere; }
+  @media(max-width:760px) {
+    .share-profile { min-width:44px; min-height:44px; padding:8px; }
+    .share-profile span { display:none; }
+  }
+</style>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-profile-path]')) {
+    const status = button.nextElementSibling as HTMLElement;
+    let timeout: ReturnType<typeof setTimeout>;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const url = new URL(button.dataset.profilePath!, location.origin).href;
+      clearTimeout(timeout);
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Link copied';
+        timeout = setTimeout(() => { status.hidden = true; }, 2400);
+      } catch {
+        status.textContent = `Copy this link: ${url}`;
+        timeout = setTimeout(() => { status.hidden = true; }, 15000);
+      }
+      status.hidden = false;
+    });
+  }
+</script>

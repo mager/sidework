@@ -175,3 +175,6 @@
   .studio-maker-actions > a { justify-content:center; }
   .studio-work-filters { gap:20px; margin-top:8px; }
 }
+@media(max-width:420px) {
+  .studio-maker-actions > a[aria-label="@mager on GitHub"] { display:none; }
+}

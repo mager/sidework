@@ -39,14 +39,14 @@ const error = errors[Astro.url.searchParams.get('error') || ''] || '';
        Join the waitlist with GitHub <Icon name="arrow" size={18}/>
       </button>
     </form>
-    <p class="account-note">Access by approval. Your profile stays private.</p>
+    <p class="account-note">Public pages are open to everyone. Tools require approval.</p>
     {(error || !ready) && <p class="entry-error" role="status">{error || errors.unavailable}</p>}
    </div>
   </section>
   <section class="landing-gallery" aria-labelledby="landing-gallery-title">
    <div class="landing-section-heading"><div><p class="landing-label">Public gallery</p><h2 id="landing-gallery-title">Made by <span>@mager</span></h2></div><a class="account-explore" href="/mager/">See the full gallery <Icon name="arrow" size={16}/></a></div>
    <div class="landing-projects">
-    {projects.slice(0,3).map((project, index)=><a class="landing-project" href={`/mager/#project-${project.id}`}>
+    {projects.slice(0,3).map((project, index)=><a class="landing-project" href={`/projects/${project.id}/`}>
      <div class="landing-project-image"><img src={project.image} alt={project.imageAlt} width={project.imageWidth} height={project.imageHeight} loading={index ? 'lazy' : 'eager'}/></div>
      <div class="landing-project-meta"><span>0{index + 1} / @mager</span><Icon name="arrow" size={16}/></div>
      <h3>{project.name}</h3><p>{project.tagline}</p>

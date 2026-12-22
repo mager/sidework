@@ -21,8 +21,8 @@ Use [the setup guide](docs/github-auth.md) for GitHub sign-in and Firestore. Loc
 - `/friends/`: access-controlled local follows and first-project entry.
 - `/settings/`: access-controlled Appearance, workspace reset and restore, sign-out, and an owner-only Open admin link.
 - `/admin/connect/`: main-site sign-in transfer to the separate admin site; it does not expose account records.
-- `/projects/nextmove/`, `/projects/cantalo/`, `/projects/homeport/`, `/projects/moodsh/`, `/projects/perch/`, `/projects/prxps/`: access-controlled project detail pages.
-- `/contributions/`, `/contributions/[slug]/`, `/contributions/drafts/`: access-controlled stories, source evidence, and private draft editor.
+- `/projects/nextmove/`, `/projects/cantalo/`, `/projects/homeport/`, `/projects/moodsh/`, `/projects/perch/`, `/projects/prxps/`: public project detail pages.
+- `/contributions/`, `/contributions/[slug]/`, `/contributions/drafts/`: public committed story details with source evidence, plus an access-controlled index and private draft editor.
 - `/onboarding/`: GitHub library for public repositories, stars, and forks. Search each collection and import selected owned repositories or forks.
 - `/showcase/`: approved accounts review and publish one project with up to six favorite repos. The public link opens a snapshot, and authors choose whether it appears in Explore.
 - `/mager/`: public profile with one list of personal projects and external contribution stories; available without an invite.
@@ -33,11 +33,13 @@ Use [the setup guide](docs/github-auth.md) for GitHub sign-in and Firestore. Loc
 
 ## What works
 
-Explore shows @mager’s showcase and published showcases that their builders choose to list.
+Anyone can read [@mager’s Sidework page](https://sidework.dev/@mager/) and open all its project and contribution stories without signing in. The Copy link button shares the profile. The original /mager/ URL still works.
+
+Approved builders can publish one reviewed personal project with selected favorites. Choosing to list the showcase in Explore also makes it available at `/@<GitHub-login>/` while the author remains approved and the handle matches. The reserved /@mager/ URL opens the committed gallery. Unlisted snapshots work only through their opaque share link. Unpublishing removes access through both routes. Explore and authoring tools still require access.
 
 The public profile alternates six personal projects with six authored external contribution stories, starting with Nextmove and Uber Direct SDK. It uses two columns on desktop and one on mobile. Small project thumbnails keep their original colors; full screenshots appear only on detail pages. All work, Projects, and Contributions are normal links that work without JavaScript. Categories appear only under Projects. Older Explore filter links open the matching public profile view. The contribution list excludes repositories owned by the story author. Each contribution row shows its verified GitHub owner avatar and a direct repository link; its title opens the Sidework story.
 
-Normal links open separate detail pages with no content borders or panel frames. Project pages use compact headings and place the screenshot beside the story on desktop. At 1000px and below, the image sits above the story; at 760px and below, the story uses one column. Screenshots keep their natural ratio and source size limits. Pages show purpose, source metadata, text-only technology tags, app and save actions, and More by @mager links. prxps uses a real test-account screenshot captured with owner permission. Saved links open the matching detail page. The exact /mager/ profile stays public; detail pages require approved account or valid legacy session access. Raw PR history stays in the workbench, with selected evidence on contribution detail pages. Add a contribution opens the existing private editor; it does not publish.
+Normal links open separate detail pages with no content borders or panel frames. Project pages use compact headings and place the screenshot beside the story on desktop. At 1000px and below, the image sits above the story; at 760px and below, the story uses one column. Screenshots keep their natural ratio and source size limits. Pages show purpose, source metadata, text-only technology tags, app and save actions, and More by @mager links. prxps uses a real test-account screenshot captured with owner permission. Saved links open the matching detail page. Anyone can open the /mager/ profile and its published project and contribution links. Raw PR history stays in the workbench, with selected evidence on contribution detail pages. Add a contribution opens the existing private editor; it does not publish.
 
 - Public project showcase with demo, source, and build-log links.
 - Friends with empty and followed-profile views for the real @mager profile.
@@ -114,7 +116,7 @@ Backups offers a separate download of all loaded account projects, contribution 
 
 ## Contribution stories and drafts
 
-`/contributions/` shows six authored @mager stories from the software page. Each detail page separates the story from selected PR or commit evidence, with source links and check dates. PR states remain explicit; commits do not receive a merge state. These routes require approved account or valid legacy session access. The exact public `/mager/` profile places external stories beside personal projects in one work list.
+`/contributions/` shows six authored @mager stories from the software page. Each detail page separates the story from selected PR or commit evidence, with source links and check dates. PR states remain explicit; commits do not receive a merge state. Only the index and private editor require approved account or valid legacy session access. The exact public `/mager/` profile places external stories beside personal projects in one work list.
 
 `/contributions/drafts/` previews and saves up to 20 private stories to an approved account, or in this browser for a legacy session. Each needs a project name, @handle, upstream repository, description, and HTTPS GitHub PR, issue, or commit URL from that repository. URL validation does not verify identity, authorship, or current source state. Account contribution drafts use the server `contributionDrafts` field; project imports, profile draft review, and workbench saves preserve them. Full account backups include them. Existing browser copies remain in `sidework-workbench-v1` (with `:github:<numeric-id>` for accounts). Settings reset and restore affect those browser copies only. Contribution publishing and agent draft preparation are not connected.
 
@@ -140,7 +142,7 @@ Code is MIT licensed. The portrait, screenshot, personal project descriptions, a
 
 Live site: https://sidework.dev. The previous `sidework-ten.vercel.app` address redirects to the custom domain.
 
-Astro renders all pages on the server with the Vercel adapter. On the main site, public application routes are `/admin/connect/` (sign-in transfer only), `/signup/`, the exact `/auth/github/` start and `/auth/github/callback/` routes, the exact `/mager/` profile, exact `/showcase/<id>/` GET and HEAD requests, `/invite/` (redirect only), and `/api/signout`. Waiting accounts may use `/waiting/` and `/api/account/updates`. Other website routes require an approved account session or a valid legacy invite cookie. `/api/account/drafts` requires an approved account session and a matching expected-account header; legacy cookies do not grant draft API access. `/api/mcp` requires its own scoped bearer token. Account tokens recheck approval in the database on each request.
+Astro renders all pages on the server with the Vercel adapter. On the main site, public application routes are `/admin/connect/` (sign-in transfer only), `/signup/`, the exact `/auth/github/` start and `/auth/github/callback/` routes, GET and HEAD for `/mager/`, its committed project and contribution detail links, `/@<handle>/` and exact `/showcase/<id>/` links, `/invite/` (redirect only), and `/api/signout`. Waiting accounts may use `/waiting/` and `/api/account/updates`. Other website routes require an approved account session or a valid legacy invite cookie. `/api/account/drafts` requires an approved account session and a matching expected-account header; legacy cookies do not grant draft API access. `/api/mcp` requires its own scoped bearer token. Account tokens recheck approval in the database on each request.
 
 Responses use `private, no-store`. Protected account routes fail closed when the database is unavailable; the public profile stays available. Static assets and committed showcase data remain public. See [GitHub sign-in setup](docs/github-auth.md) for environment variables, keyless database access, access limits, and recorded checks.
 

@@ -21,7 +21,8 @@ const projectId = Astro.url.searchParams.get('project');
 const preview = model && projectId ? buildShowcasePreview(model, projectId) : null;
 const publication = model?.publication;
 const livePath = publication?.slug && publication.publishedAt ? `/showcase/${publication.slug}/` : '';
-const liveUrl = livePath ? new URL(livePath, Astro.url.origin).href : '';
+const profilePath = model?.profileHandle && model.profileHandle.toLowerCase() !== '@mager' ? `/${model.profileHandle}/` : '';
+const liveUrl = livePath ? new URL(profilePath || livePath, Astro.url.origin).href : '';
 const selectedProject = preview ? projectId : model?.projects.find(project => project.id === publication?.projectId)?.id;
 const saved = new Map([
   ['published', 'Your showcase is published. You can share its link.'],
@@ -49,13 +50,13 @@ const error = new Map([
         ? <div class="showcase-section"><p>Sign in with an approved GitHub account to publish a showcase.</p><a class="sw-button sw-primary" href="/signup/">Sign in with GitHub <Icon name="arrow" size={16}/></a></div>
         : <>
           {livePath && <section class="showcase-section showcase-live" aria-labelledby="share-title">
-            <div><h2 id="share-title">Share your showcase</h2><p>{publication?.listed ? 'Anyone with the link can view it. It also appears in Explore.' : 'Anyone with the link can view it.'}</p></div>
+            <div><h2 id="share-title">Share your showcase</h2><p>{publication?.listed ? 'Anyone can view it without signing in. It also appears in Explore.' : 'Anyone with this link can view it without signing in. It stays off your handle page and Explore.'}</p></div>
             <label class="showcase-field">Public link
               <input id="showcase-public-link" type="url" readonly value={liveUrl}/>
             </label>
             <div class="showcase-actions">
               <button class="sw-button sw-primary" id="copy-showcase-link" type="button" hidden>Copy link</button>
-              <a class="sw-button" href={livePath}>Open showcase <Icon name="arrow" size={16}/></a>
+              <a class="sw-button" href={profilePath || livePath}>Open showcase <Icon name="arrow" size={16}/></a>
             </div>
             <p id="showcase-copy-status" role="status" hidden></p>
             <details class="showcase-unpublish">
@@ -100,7 +101,7 @@ const error = new Map([
                   <input type="hidden" name="favoritesRevision" value={model.favoritesRevision}/>
                   <input type="hidden" name="revision" value={model.publication.revision}/>
                   <input type="hidden" name="handle" value={model.handle}/>
-                  <label class="showcase-consent"><input type="checkbox" name="listed" value="on" checked={model.publication.listed}/> Show this showcase in Explore</label>
+                  <label class="showcase-consent"><input type="checkbox" name="listed" value="on" checked={model.publication.listed}/> {model.handle.toLowerCase() === '@mager' ? 'Show this showcase in Explore' : `Show this showcase in Explore and publicly at /${model.handle}/`}</label>
                   <button type="submit" class="sw-button sw-primary">{livePath ? 'Publish changes' : 'Publish showcase'} <Icon name="arrow" size={16}/></button>
                 </form>
               </>

@@ -1,11 +1,26 @@
+import { projects } from '../data/projects.ts';
+import stories from '../data/contribution-stories.json' with { type: 'json' };
+import { isHandlePath } from '../scripts/showcase-path.mjs';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 export { isPublicShowcasePath } from '../scripts/showcase-path.mjs';
 export const COOKIE_NAME = 'sidework-access';
 export const SESSION_SECONDS = 60 * 60 * 24 * 7;
-export function requiresInvite(pathname) {
-  const path = pathname.replace(/\/+$/, '') || '/';
-  return !['/invite', '/signup', '/mager', '/auth/github', '/auth/github/callback', '/api/signout'].includes(path);
+// Only links on the committed profile are public. A future route in either
+// directory (notably the private contribution editor) stays gated by default.
+const publicStories = new Set([
+  '/mager',
+  ...projects.map(project => `/projects/${project.id}`),
+  ...stories.filter(story => story.id !== 'drafts').map(story => `/contributions/${story.id}`),
+]);
+export function isPublicStory(pathname, method = 'GET') {
+  return ['GET', 'HEAD'].includes(method) && publicStories.has(pathname.replace(/\/$/, ''));
 }
+export function requiresInvite(pathname, method = 'GET') {
+  if (isPublicStory(pathname, method) || (['GET', 'HEAD'].includes(method) && isHandlePath(pathname))) return false;
+  const path = pathname.replace(/\/+$/, '') || '/';
+  return !['/invite', '/signup', '/auth/github', '/auth/github/callback', '/api/signout'].includes(path);
+}
+export { isHandlePath };
 export const hashCode = code => createHash('sha256').update(code).digest('hex');
 const equal = (a, b) => {
   if (typeof a !== 'string' || typeof b !== 'string') return false;

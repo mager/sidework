@@ -1,0 +1,18 @@
+---
+import PublicShowcase from '../components/PublicShowcase.astro';
+import { authConfiguration } from '../lib/github-auth.mjs';
+import { showcaseStore } from '../lib/showcases.mjs';
+let content;
+let unavailable = false;
+const login = Astro.params.handle;
+if (login?.toLowerCase() === 'mager') return Astro.redirect('/mager/' + Astro.url.search, 302);
+if (login) {
+  try {
+    content = await showcaseStore(authConfiguration()).publicByHandle(login);
+  } catch {
+    unavailable = true;
+  }
+}
+if (!content) Astro.response.status = unavailable ? 503 : 404;
+---
+<PublicShowcase content={content} unavailable={unavailable}/>

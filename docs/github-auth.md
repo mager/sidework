@@ -60,7 +60,9 @@ The configured owner grants access from the separate admin dashboard. Approval g
 | Route | Access |
 | --- | --- |
 | `/signup/`, exact `/auth/github/` and `/auth/github/callback/` | Public entry and OAuth routes. |
-| Exact `/mager/` | Public committed profile; remains available during account database failure. |
+| `/mager/` and committed project and contribution detail URLs | Public GET and HEAD. Available during account database failure. |
+| `/@<handle>/` | Public GET and HEAD for a listed showcase with a currently approved, matching author. `/@mager/` opens the committed profile. |
+| `/showcase/<32 lowercase hex characters>/` | Public GET and HEAD for a published snapshot with a currently approved author, including link-only shares. |
 | `/invite/` | Public redirect to signup; invite codes no longer create sessions. |
 | `/api/signout` | Public POST with an origin check; clears account, OAuth, and legacy invite cookies. |
 | `/waiting/`, `/api/account/updates` | Signed-in waiting accounts may check status and save consent. The waiting page redirects approved accounts to the Workbench. |

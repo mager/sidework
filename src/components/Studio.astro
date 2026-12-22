@@ -2,6 +2,7 @@
 import { PROJECT_CATEGORIES } from '../scripts/project-metadata.mjs';
 import { workFeed } from '../scripts/work-feed.mjs';
 import '../styles/project-metadata.css';
+import ShareProfile from './ShareProfile.astro';
 import StudioLayout from './StudioLayout.astro';
 import PluginFooter from './PluginFooter.astro';
 import Icon from './SideworkIcon.astro';
@@ -17,7 +18,7 @@ const availableCategories = Object.entries(PROJECT_CATEGORIES).filter(([id]) => 
  <section class="studio-maker" aria-label="@mager’s profile">
   <a href="https://github.com/mager" class="studio-avatar"><img src="/images/mager.jpg" alt="@mager’s illustrated portrait" width="56" height="56"/></a>
   <div class="studio-identity"><h1><a href="https://github.com/mager">@mager</a></h1><p>Personal software from Chicago.<span class="studio-bio-extra"> Small tools. Long rabbit holes.</span></p></div>
-  <div class="studio-maker-actions"><a href="https://github.com/mager" aria-label="@mager on GitHub"><Icon name="code" size={17}/><span>GitHub</span></a><button id="follow-maker" type="button" aria-pressed="false" class="sw-button">Follow</button></div>
+  <div class="studio-maker-actions"><a href="https://github.com/mager" aria-label="@mager on GitHub"><Icon name="code" size={17}/><span>GitHub</span></a><ShareProfile path="/mager/"/><button id="follow-maker" type="button" aria-pressed="false" class="sw-button">Follow</button></div>
  </section>
  <nav class="studio-work-filters" aria-label="Work type">
   <a href={Astro.url.pathname} aria-current={kind === 'all' ? 'page' : undefined}>All work</a>
@@ -36,7 +37,7 @@ const availableCategories = Object.entries(PROJECT_CATEGORIES).filter(([id]) => 
   </article>)}
  </section>
  {entries.length === 0 && <p>No work in this view yet. <a href={Astro.url.pathname}>See all work</a>.</p>}
- <div class="studio-work-end"><a href="/contributions/drafts/">Add a contribution <Icon name="plus" size={16}/></a><a href="/workbench/#contributions">GitHub history <Icon name="arrow" size={16}/></a></div>
+ {Astro.locals.hasAccess && <div class="studio-work-end"><a href="/contributions/drafts/">Add a contribution <Icon name="plus" size={16}/></a><a href="/workbench/#contributions">GitHub history <Icon name="arrow" size={16}/></a></div>}
  <p class="studio-local-note">Saves and follows stay in this browser.</p>
  <PluginFooter slot="footer" />
 </StudioLayout>

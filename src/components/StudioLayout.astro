@@ -16,7 +16,17 @@ const ordered = projects;
 <body class:list={['studio', bodyClass]}><a class="skip-link" href="#studio-main">Skip to content</a>
 <header class="studio-header">
  <Wordmark/>
- <nav aria-label="Explore Sidework"><a href="/" aria-current={active === 'explore' ? 'page' : undefined}>Explore</a>{signedIn ? <a href="/friends/" aria-current={active === 'friends' ? 'page' : undefined}>Friends</a> : <a href="/mager/" aria-current={active === 'profile' ? 'page' : undefined}>@mager</a>}<button type="button" popovertarget="saved-projects"><Icon name="bookmark" size={16}/>Saved <span id="saved-count">0</span></button><a href="/workbench/"><Icon name="code" size={17}/>Workbench</a></nav>
+ <nav aria-label="Explore Sidework">
+   {signedIn ? <>
+     <a href="/" aria-current={active === 'explore' ? 'page' : undefined}>Explore</a>
+     <a href="/friends/" aria-current={active === 'friends' ? 'page' : undefined}>Friends</a>
+   </> : <>
+     <a href="/mager/" aria-current={active === 'profile' ? 'page' : undefined}>@mager</a>
+     <a href="/signup/?view=about">About</a>
+   </>}
+   <button type="button" popovertarget="saved-projects"><Icon name="bookmark" size={16}/>Saved <span id="saved-count">0</span></button>
+   {signedIn && <a href="/workbench/"><Icon name="code" size={17}/>Workbench</a>}
+ </nav>
  <div class="studio-account-actions">{signedIn && <a href="/onboarding/" class="sw-button studio-import"><Icon name="plus" size={16}/>Import projects</a>}<AccountLink active={active === 'settings'}/></div>
 </header>
 <main id="studio-main" class="studio-main"><slot /></main>

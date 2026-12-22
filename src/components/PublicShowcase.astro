@@ -1,0 +1,39 @@
+---
+import BaseHead from './BaseHead.astro';
+import Icon from './SideworkIcon.astro';
+import PluginFooter from './PluginFooter.astro';
+import ShowcaseContent from './ShowcaseContent.astro';
+import Wordmark from './Wordmark.astro';
+import ShareProfile from './ShareProfile.astro';
+import '../styles/sidework.css';
+import '../styles/studio.css';
+import '../styles/showcase.css';
+
+const { content, unavailable } = Astro.props;
+const title = content ? `${content.project.name} by ${content.handle}` : unavailable ? 'Showcase unavailable' : 'Showcase not found';
+const description = content?.project.tagline || content?.project.description || 'Discover personal software on Sidework.';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={`${title} · Sidework`} description={description} image={content?.project.image || '/favicon.svg'}/>
+    <meta name="robots" content="noindex,nofollow"/>
+  </head>
+  <body class="studio showcase-public">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="studio-header showcase-public-header">
+      <Wordmark/>
+      <a class="showcase-browse" href="/mager/">Gallery <Icon name="arrow" size={16}/></a>
+      {content && <ShareProfile path={Astro.url.pathname}/>}
+    </header>
+    <main id="main" class="studio-main showcase-public-main">
+      {content
+        ? <ShowcaseContent content={content}/>
+        : <div class="showcase-manager-heading">
+          <h1>{title}</h1>
+          <p>{unavailable ? 'Sidework could not load this showcase. Try again in a moment.' : 'This showcase is unavailable. Check the link with the person who shared it.'}</p>
+        </div>}
+    </main>
+    <PluginFooter/>
+  </body>
+</html>

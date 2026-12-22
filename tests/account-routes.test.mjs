@@ -21,10 +21,10 @@ test('waiting accounts cannot enter private routes even with a legacy cookie; ac
   let fail=false;
   const middleware=load('../src/middleware.ts','onRequest',{defineMiddleware:fn=>fn,...legacy,...auth,configuration:()=>oldConfig,authConfiguration:()=>config,accountStore:()=>({find:async()=>{if(fail)throw Error('offline');return record;}})});
   const run=async(path,cookies=values)=>middleware(context(path,cookies),async()=>new Response('page'));
-  for(const path of ['/','/friends/','/settings/','/projects/cantalo/','/contributions/drafts/','/api/agent-token']) {
+  for(const path of ['/','/friends/','/settings/','/contributions/drafts/','/api/agent-token']) {
     const response=await run(path);assert.equal(response.status,303,path);assert.equal(response.headers.get('location'),'/waiting/');
   }
-  for(const path of ['/waiting/','/mager/','/api/account/updates']) assert.equal((await run(path)).status,200,path);
+  for(const path of ['/waiting/','/mager/','/projects/cantalo/','/contributions/uber-direct-sdk/','/@builder/','/api/account/updates']) assert.equal((await run(path)).status,200,path);
   const waitingDrafts=await run('/api/account/drafts');assert.equal(waitingDrafts.status,403);assert.match(waitingDrafts.headers.get('content-type'),/application\/json/);assert.equal(waitingDrafts.headers.has('location'),false);
   const anonymousDrafts=await run('/api/account/drafts',{});assert.equal(anonymousDrafts.status,401);assert.match((await anonymousDrafts.json()).error,/Sign in/);
   const legacyDrafts=await run('/api/account/drafts',{[legacy.COOKIE_NAME]:values[legacy.COOKIE_NAME]});assert.equal(legacyDrafts.status,401);
@@ -119,4 +119,29 @@ test('the same account session follows approval, waiting, and approval again wit
   assert.equal((await run('/api/account/drafts')).status,status==='approved'?200:403);
   assert.equal((await run('/waiting/')).status,200);
  }
+});
+
+test('signed-out visitors can follow profile links while account tools and writes stay private', async () => {
+  const middleware = load('../src/middleware.ts', 'onRequest', {
+    defineMiddleware: fn => fn, ...legacy, ...auth, configuration: () => oldConfig, authConfiguration: () => config,
+    accountStore: () => ({ find: async () => { throw new Error('offline'); } }),
+  });
+  const run = async (path, method, cookies) => {
+    const ctx = context(path, cookies);
+    ctx.request = new Request(ctx.url, { method });
+    return middleware(ctx, async () => new Response('page'));
+  };
+  for (const path of ['/mager/', '/@mager/', '/@An-Author/', '/projects/nextmove/', '/contributions/uber-direct-sdk/']) {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await run(path, method);
+      assert.equal(response.status, 200, path);
+      assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+      assert.equal((await run(path, method, { [auth.ACCOUNT_COOKIE]: auth.createAccountSession('123', config) })).status, 200);
+    }
+    assert.equal((await run(path, 'POST')).status, 303, path);
+  }
+  for (const path of ['/', '/@bad--handle/', '/@foo/settings/', '/@foo//', '/mager/edit/', '/projects/unknown/', '/projects/nextmove/edit/', '/contributions/drafts/', '/settings/', '/workbench/', '/showcase/', '/showcase/save/', '/admin/']) {
+    const response = await run(path, 'GET');
+    assert.equal(response.headers.get('Location'), '/signup/', path);
+  }
 });

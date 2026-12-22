@@ -3,7 +3,7 @@ import { isIP } from 'node:net';
 import { AccountDraftError } from '../scripts/account-draft-data.mjs';
 import { githubHandle } from '../scripts/github-import.mjs';
 import { safeUrl } from '../scripts/sidework-state.mjs';
-import { validShowcaseSlug } from '../scripts/showcase-path.mjs';
+import { validShowcaseSlug, isHandlePath } from '../scripts/showcase-path.mjs';
 import { requireDraftAccount, storedDraftRecord } from './account-drafts.mjs';
 import { accountDatabase } from './firestore.mjs';
 
@@ -102,14 +102,17 @@ export function showcaseStore(config, database = accountDatabase(config)) {
     const saved = favoriteRecord(favoriteSnapshot);
     const { content, ...publication } = publicationRecord(publicationSnapshot);
     return { handle: `@${githubHandle(current.login)}`, projects: draft.drafts.projects.filter(project => project.workType !== 'client'), draftRevision: draft.revision,
-      favorites: saved.favorites, favoritesRevision: saved.revision, publication };
+      favorites: saved.favorites, favoritesRevision: saved.revision, publication,
+      profileHandle: publication.listed && content?.handle === `@${current.login}` ? content.handle : null };
   }
 
-  async function visible(snapshot) {
+  async function visible(snapshot, handle = null) {
     const record = publicationRecord(snapshot);
     if (!record.content || !validFavoriteId(snapshot.id)) return null;
+    if (handle && (!record.listed || record.content.handle.toLowerCase() !== handle)) return null;
     const author = await accounts.doc(snapshot.id).get();
     const current = author.exists ? author.data() : null;
+    if (handle && (!current?.login || `@${current.login}`.toLowerCase() !== handle)) return null;
     return current?.status === 'approved' && current.github_id === snapshot.id ? record : null;
   }
 
@@ -150,7 +153,8 @@ export function showcaseStore(config, database = accountDatabase(config)) {
         if (!content) throw new AccountDraftError('Choose a saved project to publish.');
         const publication = { revision: model.publication.revision + 1, slug: model.publication.slug || randomBytes(16).toString('hex'),
           projectId: action.projectId, listed: action.listed === true, publishedAt: new Date().toISOString() };
-        transaction.set(publications.doc(id), { ...publication, content });
+        transaction.set(publications.doc(id), { ...publication, content,
+          ...(publication.listed && { publicHandle: content.handle.toLowerCase() }) });
         return publication;
       });
     },
@@ -161,6 +165,21 @@ export function showcaseStore(config, database = accountDatabase(config)) {
         assertRevision(action.revision, current.revision);
         if (current.content) transaction.set(ref, { revision: current.revision + 1, slug: current.slug, projectId: null, listed: false, publishedAt: null, content: null });
       });
+    },
+    async publicByHandle(login) {
+      if (typeof login !== 'string' || !isHandlePath(`/@${login}/`)) return null;
+      const handle = `@${login.toLowerCase()}`;
+      // Older snapshots predate the lowercase lookup field. Match their
+      // published spelling without scanning the directory or reading drafts.
+      const results = await Promise.all([
+        publications.where('publicHandle', '==', handle).limit(2).get(),
+        publications.where('content.handle', '==', `@${login}`).limit(2).get(),
+      ]);
+      const matches = new Map(results.flatMap(result => result.docs.map(doc => [doc.id, doc])));
+      const records = (await Promise.all([...matches.values()].map(doc => visible(doc, handle)))).filter(Boolean);
+      if (records.length !== 1) return null;
+      const [record] = records;
+      return { ...record.content, publishedAt: record.publishedAt };
     },
     async publicBySlug(slug) {
       if (!validShowcaseSlug(slug)) return null;
