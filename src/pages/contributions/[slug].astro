@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/SideworkIcon.astro';
 import StudioLayout from '../../components/StudioLayout.astro';
 import stories from '../../data/contribution-stories.json';
 import '../../styles/contribution-stories.css';
@@ -6,16 +7,18 @@ const story = stories.find(item => item.id === Astro.params.slug);
 if (!story) Astro.response.status = 404;
 const date = (value: string) => new Date(value).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 ---
-<StudioLayout title={`${story?.name || 'Story not found'} · Sidework`}>
- <a class="contribution-back" href="/mager/?kind=contributions">All contributions by @mager</a>
+<StudioLayout title={story ? `@mager’s contribution to ${story.name} · Sidework` : 'Story not found · Sidework'} description={story?.story} image="/images/after-hours.webp" bodyClass="upstream-story">
+ <a class="contribution-back" href="/mager/?kind=contributions"><Icon name="arrow" size={16}/> All contributions</a>
  {story ? <>
-  <header class="contribution-heading"><div><h1 class="contribution-project-name">{story.name}</h1><p class="contribution-repo">{story.repository}</p></div><a class="sw-button" href={`https://github.com/${story.repository}`}>View repository</a></header>
+  <header class="contribution-heading"><div><a class="work-credit work-credit-upstream" href="/mager/"><Icon name="pull" size={17}/>Open source contribution by @mager</a><h1 class="contribution-project-name">{story.name}</h1>
+    <a class="contribution-repo" href={`https://github.com/${story.repository}`}>{story.repository} <Icon name="external" size={14}/></a>
+   </div></header>
   <section class="contribution-detail" aria-label="Contribution story">
-   <div><h2>@mager’s contribution</h2><p class="contribution-statement">{story.story}</p><a class="contribution-author" href="/mager/">More by @mager</a></div>
-   <aside><h2>Story source</h2><p><a href={story.source}>@mager’s software page</a><br/>Checked {date(story.storyCheckedAt)}</p></aside>
+   <p class="contribution-statement">{story.story}</p>
+   <p class="story-citation"><a href={story.source}>@mager’s software page <Icon name="external" size={13}/></a> · Checked {date(story.storyCheckedAt)}</p>
   </section>
-  <section class="contribution-evidence"><h2>The work</h2><p class="contribution-note">Open a source link for its current state.</p>
-   {story.evidence.map(item => <article><div><a href={item.url}>{item.title}</a><p>{item.kind} · {date(item.date)} · Checked {date(item.checkedAt)}</p></div>{'status' in item && <span class={`sw-status sw-status-${item.status}`}>{item.status}</span>}</article>)}
+  <section class="contribution-evidence"><h2>{story.evidence.every(item => item.kind === 'Commit') ? 'Selected commits' : 'Selected pull requests'}</h2><p class="contribution-note">Open a source link for its current state.</p>
+   {story.evidence.map(item => <article><div><a href={item.url}>{item.title} <Icon name="external" size={15}/></a><p>{item.kind} · {date(item.date)} · Checked {date(item.checkedAt)}</p></div>{'status' in item && <span class={`sw-status sw-status-${item.status}`}>{item.status}</span>}</article>)}
   </section>
   {Astro.locals.hasAccess && <a class="contribution-back" href="/contributions/drafts/">Add your work</a>}
  </> : <header class="contribution-heading"><div><h1>Story not found</h1><p>Choose a story from the community collection.</p></div></header>}

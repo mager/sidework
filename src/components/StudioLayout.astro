@@ -7,12 +7,12 @@ import PluginFooter from './PluginFooter.astro';
 import { projects } from '../data/projects';
 import '../styles/sidework.css';
 import '../styles/studio.css';
-interface Props { title: string; description?: string; active?: string; bodyClass?: string; }
-const { title, description = 'The official personal software gallery of the internet. Personal projects, open source contributions, and the people behind them.', active, bodyClass } = Astro.props;
+interface Props { title: string; description?: string; image?: string; active?: string; bodyClass?: string; }
+const { title, image, description = 'The official personal software gallery of the internet. Personal projects, open source contributions, and the people behind them.', active, bodyClass } = Astro.props;
 const signedIn = Astro.locals.hasAccess;
 const ordered = projects;
 ---
-<!doctype html><html lang="en"><head><BaseHead title={title} description={description}/><meta name="robots" content="noindex,nofollow"/></head>
+<!doctype html><html lang="en"><head><BaseHead title={title} description={description} image={image}/><meta name="robots" content="noindex,nofollow"/></head>
 <body class:list={['studio', bodyClass]}><a class="skip-link" href="#studio-main">Skip to content</a>
 <header class="studio-header">
  <Wordmark/>
